@@ -1,5 +1,21 @@
 [
   {
+    "file": "2026-11-29-1036.html",
+    "date_label": "Sunday 29 November 2026, 10:36",
+    "total": 33,
+    "sources": {
+      "PubMed": 27,
+      "Preprint": 9
+    },
+    "sets": {
+      "de novo protein design": 3,
+      "protein language models": 20,
+      "IDH1 glioblastoma": 13,
+      "de novo nanobody design": 0
+    },
+    "hidden": 4
+  },
+  {
     "file": "2026-11-26-1146.html",
     "date_label": "Thursday 26 November 2026, 11:46",
     "total": 39,
