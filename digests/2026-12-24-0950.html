@@ -1,0 +1,795 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PaperFeed &mdash; Thursday 24 December 2026, 09:50</title>
+<style>
+:root { color-scheme: light dark; }
+* { box-sizing: border-box; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+  line-height: 1.55; margin: 0; padding: 24px 16px 64px;
+  background: #f6f7f9; color: #1a1a1a;
+}
+.wrap { max-width: 820px; margin: 0 auto; }
+
+/* jump-nav (A3) */
+.jump {
+  position: sticky; top: 0; z-index: 20; margin: 0 -16px 18px;
+  padding: 9px 16px; background: rgba(246,247,249,.94);
+  backdrop-filter: blur(6px); border-bottom: 1px solid #e0e3e8;
+  display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
+  font-size: 12.5px;
+}
+.jump a { color: #33507a; text-decoration: none; padding: 3px 9px;
+          border-radius: 11px; background: #eceff3; }
+.jump a:hover { background: #dfe5ee; }
+.jump a b { color: #6a727c; font-weight: 600; }
+.jump .spacer { margin-left: auto; }
+.jump a.pf-page {
+  background: none; color: #6a727c; text-decoration: underline;
+  text-underline-offset: 3px; padding: 3px 4px; font-weight: 500;
+}
+.jump a.pf-page:hover { background: none; color: #11467f; }
+.jump .sep { color: #c3c8cf; }
+.jump label { cursor: pointer; user-select: none; color: #55606d; }
+
+/* compact mode (A1) - pure CSS, driven by a checkbox, so the file still
+   needs no JavaScript to work */
+#compact { position: absolute; opacity: 0; pointer-events: none; }
+#compact:checked ~ .wrap .paper,
+#compact:checked ~ .app .paper {
+  padding: 6px 12px; margin-bottom: 5px; border-radius: 5px;
+}
+#compact:checked ~ .wrap .paper .byline,
+#compact:checked ~ .wrap .paper .why,
+#compact:checked ~ .wrap .paper .chips,
+#compact:checked ~ .wrap .paper details,
+#compact:checked ~ .wrap .paper .ai-why,
+#compact:checked ~ .app .paper .byline,
+#compact:checked ~ .app .paper .why,
+#compact:checked ~ .app .paper .chips,
+#compact:checked ~ .app .paper .metrics,
+#compact:checked ~ .app .paper details,
+#compact:checked ~ .app .paper .ai-why { display: none; }
+#compact:checked ~ .wrap .paper .head,
+#compact:checked ~ .app .paper .head { align-items: center; }
+#compact:checked ~ .wrap .paper a.title,
+#compact:checked ~ .app .paper a.title { font-size: 14px; font-weight: 500; }
+#compact:checked ~ .wrap .paper .tags,
+#compact:checked ~ .app .paper .tags {
+  margin: 2px 0 0 48px; font-size: 11px; opacity: .8;
+}
+#compact:checked ~ .wrap .showing,
+#compact:checked ~ .app .showing { margin-bottom: 6px; }
+h1 { font-size: 22px; margin: 0 0 4px; }
+.meta { color: #666; font-size: 13px; margin-bottom: 6px; }
+.counts { color: #666; font-size: 13px; margin: 0 0 24px; }
+.counts b { color: #333; }
+h2 {
+  font-size: 15px; text-transform: uppercase; letter-spacing: .06em;
+  color: #444; border-bottom: 2px solid #d8dadd;
+  padding-bottom: 6px; margin: 34px 0 12px;
+}
+h2 .count { color: #888; font-weight: normal; text-transform: none; letter-spacing: 0; }
+.highlights { border-bottom-color: #b98b3a; color: #8a6420; }
+details.set { margin: 0 0 18px; }
+details.set > summary {
+  list-style: none; cursor: pointer; user-select: none;
+  /* no `display` here: in WebKit it stops <summary> toggling at all */
+  padding: 11px 14px; border-radius: 8px;
+  background: #e9edf2; border: 1px solid #d6dbe2;
+  font-size: 15px; font-weight: 600; color: #26456f;
+}
+details.set > summary::-webkit-details-marker { display: none; }
+.setbar { display: flex; align-items: baseline; gap: 10px; }
+.setbar::before { content: "▸"; font-size: 12px; color: #7d8894;
+  transition: transform .15s ease; display: inline-block; }
+
+details.set[open] > summary .setbar::before { transform: rotate(90deg); }
+details.set > summary:hover { background: #dfe5ee; }
+.setcount {
+  margin-left: auto; font-weight: 600; font-size: 12px; color: #55606d;
+  background: #fff; border-radius: 10px; padding: 1px 9px;
+}
+.setbody { padding: 14px 0 0; }
+.showing { font-size: 12px; color: #7d8894; margin: 0 0 10px 2px; }
+details.rest > summary {
+  cursor: pointer; font-size: 13px; color: #11467f; padding: 8px 2px;
+  width: fit-content;
+}
+details.rest { margin-top: 4px; }
+.paper {
+  background: #fff; border: 1px solid #e2e4e8; border-radius: 8px;
+  padding: 14px 16px; margin-bottom: 12px;
+}
+.head { display: flex; gap: 10px; align-items: baseline; }
+.score {
+  flex: 0 0 auto; font-size: 12px; font-weight: 700; padding: 2px 8px;
+  border-radius: 10px; background: #eceff3; color: #63696f;
+}
+.score.strong { background: #d9ead3; color: #2c5d1e; }
+.score.ai { background: #ece3f5; color: #573a78; }
+.score.medium { background: #e8edf4; color: #33507a; }
+.paper a.title { font-size: 16.5px; font-weight: 600; color: #11467f;
+                 text-decoration: none; line-height: 1.35; }
+.paper a.title:hover { text-decoration: underline; }
+.byline { font-size: 13px; color: #555; margin: 5px 0 0; line-height: 1.45; }
+.affil { color: #777; font-style: italic; }
+.why { font-size: 12px; color: #6b7a52; margin: 5px 0 0; }
+.ai-why { font-size: 13px; color: #573a78; margin: 6px 0 0; }
+.theme { background: #fff; border: 1px solid #e2e4e8; border-radius: 8px;
+         padding: 18px 20px; margin-bottom: 16px; border-left: 4px solid #6f86a8; }
+.theme h3 { margin: 0 0 10px; font-size: 18px; color: #11467f;
+            line-height: 1.3; letter-spacing: -.01em; }
+.theme .num { display: inline-block; width: 26px; height: 26px; margin-right: 9px;
+              border-radius: 50%; background: #e8edf4; color: #33507a;
+              font-size: 13px; line-height: 26px; text-align: center;
+              font-weight: 700; vertical-align: 2px; }
+.theme p { line-height: 1.6; }
+.theme ol { margin: 0; padding-left: 20px; font-size: 13px; }
+.theme ol li { margin-bottom: 5px; }
+.theme .reflabel { font-size: 11.5px; text-transform: uppercase;
+                   letter-spacing: .05em; color: #77818d; margin: 12px 0 5px; }
+.theme p { margin: 0 0 10px; font-size: 14px; }
+.theme ol { margin: 0; padding-left: 20px; font-size: 13px; }
+.theme li { margin-bottom: 4px; }
+.cooling { font-size: 13px; color: #7a5a1e; border-left: 3px solid #d7b377;
+           padding-left: 10px; margin-top: 10px; }
+.tags { font-size: 12px; color: #777; margin-top: 6px; }
+.badge {
+  display: inline-block; padding: 1px 7px; border-radius: 10px;
+  background: #e8edf4; color: #33507a; font-weight: 600; margin-right: 6px;
+}
+.badge.preprint { background: #f4ecdf; color: #7a5a1e; }
+.badge.oa { background: #d9ead3; color: #2c5d1e; }
+.badge.kind { background: #efe7f4; color: #5c3f73; }
+.badge.new { background: #2c5d1e; color: #ffffff; letter-spacing: .04em; }
+.metrics { margin-top: 7px; display: flex; flex-wrap: wrap; gap: 5px; }
+.metric {
+  display: inline-block; font-size: 11.5px; padding: 2px 8px;
+  border-radius: 4px; background: #f2f5f9; color: #46505e;
+  border: 1px solid #e2e8f0; cursor: help;
+}
+.metric .src {
+  display: inline-block; margin-left: 6px; font-size: 10px;
+  color: #8a929c; text-transform: uppercase; letter-spacing: 0.02em;
+}
+.metric.quiet { background: #fafafa; color: #8a929c; font-style: italic; }
+.metric.bad { background: #fbe4e4; color: #8f2020; border-color: #f0c4c4;
+              font-weight: 600; }
+.metric.own { background: #fff6e5; border-color: #f0e0c0; color: #6b5320; }
+.sourced {
+  font-size: 12px; color: #6b727b; margin: 10px 0 0; line-height: 1.55;
+  border-left: 3px solid #dfe3e8; padding-left: 10px;
+}
+.score.ai .tag {
+  font-size: 8.5px; font-weight: 700; letter-spacing: .06em;
+  opacity: .8; margin-right: 3px; vertical-align: 1px;
+}
+.chips { margin-top: 8px; }
+.chip {
+  display: inline-block; font-size: 11px; padding: 1px 7px; margin: 0 4px 4px 0;
+  border-radius: 4px; background: #f0f1f3; color: #5a6068;
+}
+details { margin-top: 9px; }
+summary {
+  cursor: pointer; font-size: 13px; color: #11467f; outline: none;
+  width: fit-content;
+}
+details p { font-size: 13.5px; color: #333; margin: 8px 0 0; }
+.empty, .errors, .hidden-note {
+  background: #fff; border: 1px solid #e2e4e8; border-left: 4px solid #9aa3ad;
+  border-radius: 6px; padding: 14px 16px; font-size: 14px;
+}
+.errors { border-left-color: #c2703a; margin-bottom: 20px; }
+.hidden-note { border-left-color: #9aa3ad; margin-top: 24px; font-size: 13px; color: #555; }
+.footer { margin-top: 40px; font-size: 12px; color: #888; }
+.footer a { color: #11467f; }
+@media (max-width: 480px) {
+  body { padding: 16px 12px 48px; }
+  .paper { padding: 12px; }
+  .paper a.title { font-size: 17px; }
+  summary { padding: 6px 0; }
+}
+@media print {
+  body { background: #fff; color: #000; padding: 0; }
+  .jump, .pf-bar, .pf-save { display: none !important; }
+  .paper { break-inside: avoid; border-color: #ccc; box-shadow: none; }
+  details { display: block; }
+  details > summary { display: none; }
+  a { color: #000; text-decoration: none; }
+  .paper a.title::after { content: " (" attr(href) ")"; font-size: 10px;
+                          font-weight: 400; color: #555; word-break: break-all; }
+}
+@media (prefers-color-scheme: dark) {
+  body { background: #16181c; color: #e6e6e6; }
+  .jump { background: rgba(22,24,28,.94); border-bottom-color: #2e333a; }
+  .jump a { background: #282c33; color: #9dbbe4; }
+  .jump a:hover { background: #333941; }
+  .jump label { color: #98a0a8; }
+  h2 { color: #b9bec6; border-bottom-color: #33373d; }
+  .highlights { color: #d8ab63; border-bottom-color: #7a5a1e; }
+  .paper, .empty, .errors, .hidden-note { background: #1f2228; border-color: #33373d; }
+  .paper a.title { color: #86b3ec; }
+  .byline { color: #a8aeb6; }
+  .affil { color: #8d949c; }
+  .why { color: #9fb07f; }
+  details p { color: #c9ced5; }
+  .badge { background: #2a3547; color: #9dbbe4; }
+  .badge.preprint { background: #3b3325; color: #d7b377; }
+  .badge.oa { background: #26381f; color: #a6cf92; }
+  .badge.kind { background: #322a3d; color: #c0a6dd; }
+  .badge.new { background: #3f7a2c; color: #ffffff; }
+  .metric { background: #23272e; color: #a8b0ba; border-color: #32373f; }
+  .metric .src { color: #767d87; }
+  .metric.quiet { background: #1e2126; color: #767d87; }
+  .metric.bad { background: #3a2222; color: #e8a0a0; border-color: #543030; }
+  .metric.own { background: #332c1e; border-color: #4a4130; color: #d7b377; }
+  .sourced { color: #8d949c; border-left-color: #353a42; }
+  .chip { background: #282c33; color: #9aa1aa; }
+  .score { background: #282c33; color: #9aa1aa; }
+  .score.strong { background: #26381f; color: #a6cf92; }
+  .score.ai { background: #322a3d; color: #c0a6dd; }
+  details.set > summary { background: #23272e; border-color: #353a42; color: #a8c4e8; }
+  details.set > summary:hover { background: #2a2f37; }
+  .setcount { background: #16181c; color: #98a0a8; }
+  .showing { color: #79828d; }
+  .ai-why { color: #c0a6dd; }
+  .theme { background: #1f2228; border-color: #33373d; }
+  .theme h3 { color: #86b3ec; }
+  .score.medium { background: #2a3547; color: #9dbbe4; }
+  .counts b { color: #d8dce1; }
+  .meta, .counts, .hidden-note { color: #98a0a8; }
+}
+
+:root {
+  --rail: 248px; --ink: #1a1a1a; --dim: #6a727c; --line: #e2e5ea;
+  --panel: #ffffff; --page: #f6f7f9; --accent: #11467f; --accent-soft: #eaf0f8;
+}
+body.shell { padding: 0; }
+.app { display: flex; align-items: flex-start; min-height: 100vh; }
+.side {
+  width: var(--rail); flex: 0 0 var(--rail); align-self: stretch;
+  background: var(--panel); border-right: 1px solid var(--line);
+  padding: 20px 16px 40px; position: sticky; top: 0; height: 100vh;
+  overflow-y: auto; box-sizing: border-box;
+}
+.main { flex: 1 1 auto; min-width: 0; padding: 22px 18px 64px; }
+.main > .wrap { max-width: 860px; margin: 0 auto; }
+
+.brand { display: flex; align-items: baseline; gap: 8px; margin: 0 0 2px; }
+.brand b { font-size: 17px; letter-spacing: -0.01em; color: var(--ink); }
+.brand span { font-size: 11px; color: var(--dim); }
+.side .when { font-size: 11.5px; color: var(--dim); margin: 0 0 18px; }
+
+.rail-h {
+  font-size: 10.5px; text-transform: uppercase; letter-spacing: .07em;
+  color: #9aa1aa; margin: 20px 0 7px; font-weight: 600;
+}
+.rail-nav { display: flex; flex-direction: column; gap: 1px; }
+.rail-nav a {
+  display: flex; align-items: center; gap: 9px; padding: 7px 9px;
+  border-radius: 7px; text-decoration: none; font-size: 13.5px;
+  color: #3d4550;
+}
+.rail-nav a:hover { background: #f1f3f6; }
+.rail-nav a.on { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+.rail-nav a .ico { width: 15px; text-align: center; opacity: .75; font-size: 13px; }
+.rail-nav a .n {
+  margin-left: auto; font-size: 11px; color: var(--dim);
+  background: #f0f2f5; border-radius: 9px; padding: 0 6px; font-weight: 600;
+}
+.rail-nav a.on .n { background: #ffffff; color: var(--accent); }
+.rail-nav a.off { opacity: .45; cursor: help; }
+
+.rail-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.rail-stat {
+  background: #f7f8fa; border: 1px solid var(--line); border-radius: 7px;
+  padding: 7px 8px;
+}
+.rail-stat b { display: block; font-size: 16px; line-height: 1.2; color: var(--ink); }
+.rail-stat span { font-size: 10.5px; color: var(--dim); }
+
+.key { font-size: 11.5px; color: var(--dim); line-height: 1.5; }
+.key .row { display: flex; gap: 8px; align-items: flex-start; margin-bottom: 8px; }
+.key .row > :first-child { flex: 0 0 auto; margin-top: 1px; }
+
+.filterbox {
+  width: 100%; box-sizing: border-box; font: inherit; font-size: 13px;
+  padding: 7px 10px; border: 1px solid var(--line); border-radius: 7px;
+  background: #fbfbfc; color: var(--ink);
+}
+.filterbox:focus { outline: none; border-color: #b9c8dd; background: #fff; }
+.viewopts { display: flex; flex-direction: column; gap: 5px; font-size: 12.5px; }
+.viewopts label {
+  display: flex; align-items: center; gap: 7px; cursor: pointer;
+  color: #46505e; user-select: none;
+}
+.switch .dot {
+  width: 26px; height: 15px; border-radius: 8px; background: #d8dde4;
+  position: relative; transition: background .15s; flex: 0 0 auto;
+}
+.switch .dot::after {
+  content: ""; position: absolute; top: 2px; left: 2px; width: 11px;
+  height: 11px; border-radius: 50%; background: #fff; transition: left .15s;
+}
+#compact:checked ~ .app .switch .dot { background: #5b87c4; }
+#compact:checked ~ .app .switch .dot::after { left: 13px; }
+.hitcount { font-size: 11.5px; color: var(--dim); margin: 8px 0 0; }
+
+/* topic tabs */
+.tabs {
+  display: flex; gap: 6px; margin: 0 0 16px; padding-bottom: 2px;
+  overflow-x: auto; -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin; border-bottom: 1px solid var(--line);
+}
+.tabs .tab {
+  flex: 0 0 auto; display: inline-flex; align-items: center; gap: 7px;
+  padding: 7px 13px; border-radius: 7px 7px 0 0; font-size: 13px;
+  color: #46505e; text-decoration: none; white-space: nowrap;
+  border: 1px solid transparent; border-bottom: none; margin-bottom: -1px;
+}
+.tabs .tab:hover { background: #eef1f5; }
+.tabs .tab b {
+  font-size: 10.5px; font-weight: 600; color: var(--dim);
+  background: #eef1f5; border-radius: 9px; padding: 1px 6px;
+}
+.tabs .tab.on {
+  background: var(--panel); color: var(--accent); font-weight: 600;
+  border-color: var(--line); border-bottom: 1px solid var(--panel);
+}
+.tabs .tab.on b { background: var(--accent-soft); color: var(--accent); }
+@media (prefers-color-scheme: dark) {
+  .tabs .tab { color: #b9c0c8; }
+  .tabs .tab:hover { background: #22262c; }
+  .tabs .tab b { background: #23272e; }
+}
+
+/* The drawer button and scrim exist only on narrow screens. */
+#navtoggle { position: absolute; opacity: 0; pointer-events: none; }
+.topbar { display: none; }
+.scrim { display: none; }
+
+@media (max-width: 899px) {
+  .side {
+    position: fixed; z-index: 60; top: 0; left: 0; bottom: 0; height: 100%;
+    transform: translateX(-100%); transition: transform .18s ease-out;
+    box-shadow: 0 0 24px rgba(0,0,0,.14);
+  }
+  #navtoggle:checked ~ .app .side { transform: none; }
+  #navtoggle:checked ~ .app .scrim {
+    display: block; position: fixed; inset: 0; z-index: 50;
+    background: rgba(20,24,30,.34);
+  }
+  .main { padding-top: 8px; }
+  .topbar {
+    display: flex; align-items: center; gap: 10px; position: sticky; top: 0;
+    z-index: 30; margin: -8px -18px 12px; padding: 9px 14px;
+    background: rgba(246,247,249,.95); backdrop-filter: blur(6px);
+    border-bottom: 1px solid var(--line);
+  }
+  .topbar label.burger {
+    cursor: pointer; font-size: 17px; line-height: 1; padding: 3px 9px;
+    border: 1px solid var(--line); border-radius: 7px; background: #fff;
+    color: #3d4550;
+  }
+  .topbar .here { font-size: 13.5px; font-weight: 600; color: var(--ink); }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ink: #e7e9ec; --dim: #8d949c; --line: #2c3037; --panel: #1a1d22;
+    --page: #14161a; --accent: #9dbbe4; --accent-soft: #23303f;
+  }
+  .rail-nav a { color: #b9c0c8; }
+  .rail-nav a:hover { background: #22262c; }
+  .rail-nav a .n { background: #23272e; color: #8d949c; }
+  .rail-nav a.on .n { background: #14161a; color: var(--accent); }
+  .rail-stat { background: #1e2126; border-color: #2c3037; }
+  .filterbox { background: #1e2126; border-color: #2c3037; color: #e7e9ec; }
+  .filterbox:focus { background: #23272e; border-color: #3d4550; }
+  .viewopts label { color: #b9c0c8; }
+  .switch .dot { background: #363b43; }
+  .topbar { background: rgba(20,22,26,.95); }
+  .topbar label.burger { background: #1a1d22; color: #b9c0c8; }
+}
+</style></head><body class="shell">
+<input type="checkbox" id="compact">
+<input type="checkbox" id="navtoggle">
+<div class="app">
+<label class="scrim" for="navtoggle"></label>
+<aside class="side">
+<p class="brand"><b>PaperFeed</b><span>PubMed and Preprints</span></p>
+<p class="when">Thursday 24 December 2026, 09:50</p>
+<div class="rail-nav">
+<a class="on" href="latest.html"><span class="ico">&#9635;</span>Digest<span class="n">21</span></a>
+<a class="" href="/library" data-needs-server><span class="ico">&#9733;</span>Library</a>
+<a class="" href="dashboard.html"><span class="ico">&#9680;</span>Dashboard</a>
+<a class="" href="index.html"><span class="ico">&#9776;</span>All digests</a>
+</div>
+<p class="rail-h">At a glance</p><div class="rail-stats">
+<div class="rail-stat"><b>21</b><span>in the last 3 days</span></div>
+<div class="rail-stat"><b>21</b><span>new to you</span></div>
+<div class="rail-stat"><b>7</b><span>from Preprint</span></div>
+<div class="rail-stat"><b>14</b><span>from PubMed</span></div>
+<div class="rail-stat"><b>5</b><span>hidden by filters</span></div>
+</div>
+<p class="rail-h">Topics</p><div class="rail-nav">
+<a class="" href="#s-de-novo-protein-design"><span class="ico">&#8226;</span>de novo protein design<span class="n">2</span></a>
+<a class="" href="#s-protein-language-models"><span class="ico">&#8226;</span>protein language models<span class="n">12</span></a>
+<a class="" href="#s-idh1-glioblastoma"><span class="ico">&#8226;</span>IDH1 glioblastoma<span class="n">5</span></a>
+<a class="" href="#s-de-novo-nanobody-design"><span class="ico">&#8226;</span>de novo nanobody design<span class="n">2</span></a>
+</div>
+<p class="rail-h">Filter</p><input class="filterbox" type="search" placeholder="Filter these papers" aria-label="Filter these papers"><div class="viewopts" style="margin-top:8px"><label><input type="checkbox" data-rule="oa">free full text only</label><label><input type="checkbox" data-rule="primary">hide reviews and comments</label><label><input type="checkbox" data-rule="nonew">hide papers too new to be cited</label></div><p class="hitcount"></p><p class="rail-h">View</p><div class="viewopts"><label class="switch" for="compact"><span class="dot"></span>compact list</label></div>
+<p class="rail-h">Relevance scoring</p>
+<div class="key"><div class="row"><span></span><span>Both numbers estimate how closely a paper matches <b>what you asked for</b>. Neither is a judgement of the paper itself &mdash; for that, look at the citation and journal figures on each card.</span></div><div class="row"><span class="score ai"><span class="tag">AI</span>9</span><span><b>Relevance judged by Gemini (gemini-3.1-flash-lite)</b>, 0&ndash;10, against the <b>interests</b> you wrote for this topic. It reads the title and abstract, so it can tell a paper that is about your question from one that merely mentions it.</span></div><div class="row"><span class="score strong" style="--fill:80%">8.0</span><span><b>Relevance measured by PaperFeed</b>, 0&ndash;10, by where your query's terms appear: a concept in the <b>title</b> scores 4, a <b>MeSH heading</b> 2, a mention in the <b>abstract</b> 1, an <b>author you follow</b> 3. No judgement, no model &mdash; just arithmetic you can check, and the reasons are printed under every title.</span></div><div class="row"><span></span><span>Papers are ordered by the AI score where there is one, and by PaperFeed's own score otherwise.</span></div></div>
+</aside>
+<main class="main">
+<div class="topbar"><label class="burger" for="navtoggle">&#9776;</label><span class="here">Digest</span></div>
+<div class="wrap">
+<h1>PaperFeed</h1>
+<p class="meta">Thursday 24 December 2026, 09:50 &middot; 21 papers from the last 3 days, all new to you</p>
+<p class="counts"><b>7</b> from Preprint &middot; <b>14</b> from PubMed &middot; <b>5</b> hidden by your filters</p>
+<nav class="tabs"><a class="tab on" href="#" data-topic="">All topics<b>21</b></a><a class="tab" href="#s-de-novo-protein-design" data-topic="s-de-novo-protein-design">de novo protein design<b>2&middot;2 new</b></a><a class="tab" href="#s-protein-language-models" data-topic="s-protein-language-models">protein language models<b>12&middot;12 new</b></a><a class="tab" href="#s-idh1-glioblastoma" data-topic="s-idh1-glioblastoma">IDH1 glioblastoma<b>5&middot;5 new</b></a><a class="tab" href="#s-de-novo-nanobody-design" data-topic="s-de-novo-nanobody-design">de novo nanobody design<b>2&middot;2 new</b></a></nav>
+<p class="sourced">Citation and journal figures for 21 of the 21 papers below are read from OpenAlex (CC0) on 2026-12-24.<br><em>These are triage signals, not verdicts. A journal-level number says nothing about any single paper, and OpenAlex&#x27;s mean citedness counts every meeting abstract a journal prints, so journals with large abstract supplements read far below their reputation.</em></p>
+<details class="set" id="s-de-novo-protein-design" open><summary><div class="setbar">
+<span>de novo protein design</span>
+<span class="setcount">2 &middot; 2 new</span></div></summary><div class="setbody">
+<div class="paper" data-doi="10.1021/acs.nanolett.6c04434">
+<div class="head"><span class="score ai" title="Gemini (gemini-3.1-flash-lite)"><span class="tag">AI</span>9</span><span class="score" style="--fill:20%" title="PaperFeed&#x27;s own score out of 10 - &#x27;de novo protein design&#x27; in abstract; published 3 days ago">2.0</span><a class="title" href="https://doi.org/10.1021/acs.nanolett.6c04434">Ligand-Mimetic De Novo Protein Binders Recapitulate Native Immune Receptor Recognition and Signaling.</a></div>
+<p class="byline">Hutchings S, Stepien P, Bradford TS, Liston JD, Pal R, Bromley EHC, Heddle JG <span class="affil">&mdash; Centre for Programmable Biological Matter</span></p>
+<p class="ai-why">Reports de novo binders for CD28/LFA-1 with experimental validation and functional reporter-cell assay activation.</p>
+<p class="why">&#x27;de novo protein design&#x27; in abstract; published 3 days ago</p>
+<div class="tags"><span class="badge new">new</span> <span class="badge">PubMed</span> <a class="badge oa" href="https://pubs.acs.org/nalefd/article-pdf/doi/10.1021/acs.nanolett.6c04434/69576579/acs.nanolett.6c04434.pdf">free full text</a>Nano letters &middot; 2026-12-21 &middot; doi:10.1021/acs.nanolett.6c04434</div>
+<div class="metrics"><span class="metric quiet" title="Published too recently for anyone to have cited it. A zero here would be a verdict, not a fact.">too new to have citations</span><span class="metric" title="OpenAlex 2-year mean citedness for Nano Letters. It counts EVERY item the journal publishes, meeting abstracts and errata included, so journals with large abstract supplements read far below their reputation. Not an Impact Factor.">journal citedness 9.5 over 28,263 works<span class="src">OpenAlex</span></span></div>
+<div class="chips"><span class="chip">Immune modulation</span><span class="chip">antibody development</span><span class="chip">biological nanomachines</span><span class="chip">programmable molecules</span><span class="chip">protein design</span></div>
+<details><summary>Abstract</summary><p>Protein-protein interactions within the immunological synapse govern T-cell activation, providing targets for therapeutic modulation. De novo protein design offers smaller, stable, readily produced alternatives to traditional antibodies in terms of receptor binding. However, whether these rigid, compact proteins can also substitute for recognition typically mediated by flexible protein loops remains unclear. Here, we combine deep learning with rational interface design to generate protein binders with tunable affinities targeting CD28 and LFA-1, key immunological synapse components. The resulting binders engage their cognate receptors and for the CD28 binder, activate them. A CD28 binder…</p></details>
+<script type="application/json" class="pf-paper">{"title": "Ligand-Mimetic De Novo Protein Binders Recapitulate Native Immune Receptor Recognition and Signaling.", "authors": ["Hutchings S", "Stepien P", "Bradford TS", "Liston JD", "Pal R", "Bromley EHC", "Heddle JG"], "abstract": "Protein-protein interactions within the immunological synapse govern T-cell activation, providing targets for therapeutic modulation. De novo protein design offers smaller, stable, readily produced alternatives to traditional antibodies in terms of receptor binding. However, whether these rigid, compact proteins can also substitute for recognition typically mediated by flexible protein loops remains unclear. Here, we combine deep learning with rational interface design to generate protein binders with tunable affinities targeting CD28 and LFA-1, key immunological synapse components. The resulting binders engage their cognate receptors and for the CD28 binder, activate them. A CD28 binder exhibited affinity comparable to natural CD28 ligands and induced activation in a reporter-cell assay, while LFA-1 binders engaged the native ICAM-1-binding interface without the Mg2+ required in the natural LFA-1-ICAM-1 interaction. Together, these results show that de novo helical binders can recapitulate functional immune-receptor recognition and provide a rapid, cost-effective alternative to conventional antibody development.", "doi": "10.1021/acs.nanolett.6c04434", "url": "https://doi.org/10.1021/acs.nanolett.6c04434", "published": "2026-12-21", "venue": "Nano letters", "source": "PubMed", "set_name": "de novo protein design", "score": 2.0}</script>
+</div>
+<div class="paper" data-doi="10.64898/2026.12.18.775093">
+<div class="head"><span class="score ai" title="Gemini (gemini-3.1-flash-lite)"><span class="tag">AI</span>8</span><span class="score" style="--fill:15%" title="PaperFeed&#x27;s own score out of 10 - &#x27;de novo protein design&#x27; in abstract; published 4 days ago">1.5</span><a class="title" href="https://doi.org/10.64898/2026.12.18.775093">De novo designed protein induces p53-mediated anticancer activity</a></div>
+<p class="byline">Stevens A, Neo QY, Vosselman T, Lohkamp B, Sharma P, Miserez A, Kannan P, Lane DP, et al.</p>
+<p class="ai-why">Describes de novo design of p53-TAD binders with nanomolar affinity confirmed by crystal structure.</p>
+<p class="why">&#x27;de novo protein design&#x27; in abstract; published 4 days ago</p>
+<div class="tags"><span class="badge new">new</span> <span class="badge preprint">Preprint</span> <a class="badge oa" href="https://doi.org/10.64898/2026.12.18.775093">free full text</a>bioRxiv &middot; 2026-12-20 &middot; doi:10.64898/2026.12.18.775093</div>
+<div class="metrics"><span class="metric quiet" title="Published too recently for anyone to have cited it. A zero here would be a verdict, not a fact.">too new to have citations</span></div>
+
+<details><summary>Abstract</summary><p>The tumor suppressor p53 is frequently inactivated in tumors through mechanisms such as mutation or through suppression of wild-type (WT) p53 by its negative regulator MDM2. Restoring WT p53 activity by inhibiting the MDM2-p53 interaction is therefore a promising therapeutic strategy. However, current approaches rely on small-molecule and peptide antagonists of MDM2, and none has resulted in an approved therapy. An alternative is to target the p53 transactivation domain (TAD) itself. Because the TAD is intrinsically disordered, it has remained undruggable by traditional structure-based approaches. Here, we use de novo protein design to generate binders of the MDM2-binding region of the p53…</p></details>
+<script type="application/json" class="pf-paper">{"title": "De novo designed protein induces p53-mediated anticancer activity", "authors": ["Stevens A", "Neo QY", "Vosselman T", "Lohkamp B", "Sharma P", "Miserez A", "Kannan P", "Lane DP", "Landreh M"], "abstract": "The tumor suppressor p53 is frequently inactivated in tumors through mechanisms such as mutation or through suppression of wild-type (WT) p53 by its negative regulator MDM2. Restoring WT p53 activity by inhibiting the MDM2-p53 interaction is therefore a promising therapeutic strategy. However, current approaches rely on small-molecule and peptide antagonists of MDM2, and none has resulted in an approved therapy. An alternative is to target the p53 transactivation domain (TAD) itself. Because the TAD is intrinsically disordered, it has remained undruggable by traditional structure-based approaches. Here, we use de novo protein design to generate binders of the MDM2-binding region of the p53 TAD. The designed binders induce diverse non-canonical conformations in the TAD, and the lead candidate binds with nanomolar affinity. The crystal structure of the complex confirms the design, in which the TAD adopts an extended conformation, unlike the helical conformation of its native binding partners. When delivered intracellularly, mediated by HP peptide coacervates, the binder induces p53-mediated cell death in cancer cells. Our findings show that de novo designed proteins can target the disordered p53 TAD and produce p53-dependent anticancer activity.", "doi": "10.64898/2026.12.18.775093", "url": "https://doi.org/10.64898/2026.12.18.775093", "published": "2026-12-20", "venue": "bioRxiv", "source": "Preprint", "set_name": "de novo protein design", "score": 1.5}</script>
+</div>
+</div></details>
+<details class="set" id="s-protein-language-models" open><summary><div class="setbar">
+<span>protein language models</span>
+<span class="setcount">12 &middot; 12 new</span></div></summary><div class="setbody">
+<p class="showing">Top 5 of 12, best first</p>
+<div class="paper" data-doi="10.21203/rs.3.rs-12020738/v1">
+<div class="head"><span class="score ai" title="Gemini (gemini-3.1-flash-lite)"><span class="tag">AI</span>6</span><span class="score" style="--fill:20%" title="PaperFeed&#x27;s own score out of 10 - &#x27;protein language model&#x27; in abstract; published 2 days ago">2.0</span><a class="title" href="https://doi.org/10.21203/rs.3.rs-12020738/v1">Pathogenic but Scored Benign: The Cardiac Blind Spot of AlphaMissense in Transthyretin Amyloidosis</a></div>
+<p class="byline">Arora A</p>
+<p class="ai-why">Provides a rare, honest look at how AlphaMissense and ESM-2 fail on clinical TTR variants.</p>
+<p class="why">&#x27;protein language model&#x27; in abstract; published 2 days ago</p>
+<div class="tags"><span class="badge new">new</span> <span class="badge preprint">Preprint</span> <a class="badge oa" href="https://doi.org/10.21203/rs.3.rs-12020738/v1">free full text</a>Research Square &middot; 2026-12-22 &middot; doi:10.21203/rs.3.rs-12020738/v1</div>
+<div class="metrics"><span class="metric quiet" title="Published too recently for anyone to have cited it. A zero here would be a verdict, not a fact.">too new to have citations</span></div>
+
+<details><summary>Abstract</summary><p>Computational predictors of variant effect, such as the artificial intelligence tool AlphaMissense, supply supporting evidence when genetic variants are classified. They learn which amino acids evolution has conserved, whereas hereditary transthyretin amyloid cardiomyopathy arises when a variant destabilizes the transthyretin tetramer. Whether these tools recognize cardiac TTR variants is unknown. TTR missense variants in ClinVar were scored with AlphaMissense, ESM-2 protein language models, and the BLOSUM62 amino acid substitution matrix. Among variants classified pathogenic or likely pathogenic, scores were compared between variants with and without published cardiac involvement using the…</p></details>
+<script type="application/json" class="pf-paper">{"title": "Pathogenic but Scored Benign: The Cardiac Blind Spot of AlphaMissense in Transthyretin Amyloidosis", "authors": ["Arora A"], "abstract": "Computational predictors of variant effect, such as the artificial intelligence tool AlphaMissense, supply supporting evidence when genetic variants are classified. They learn which amino acids evolution has conserved, whereas hereditary transthyretin amyloid cardiomyopathy arises when a variant destabilizes the transthyretin tetramer. Whether these tools recognize cardiac TTR variants is unknown. TTR missense variants in ClinVar were scored with AlphaMissense, ESM-2 protein language models, and the BLOSUM62 amino acid substitution matrix. Among variants classified pathogenic or likely pathogenic, scores were compared between variants with and without published cardiac involvement using the area under the receiver operating characteristic curve (AUROC; 0.5 indicates no difference; lower values, lower scores for cardiac variants). Of 185 variants, 63 pathogenic or likely pathogenic variants had organ annotation (41 cardiac). The predictors separated pathogenic from uncertain variants moderately (AlphaMissense AUROC 0.74) but scored cardiac variants lower than other pathogenic variants: AUROC for cardiac annotation was 0.27 (95% confidence interval 0.15\u20130.41; adjusted P = 0.011) for AlphaMissense and 0.29 (0.15\u20130.46; P = 0.012) for ESM-2 150M, versus 0.53 ( P = 0.69) for BLOSUM62. The finding was robust in sensitivity analyses and was partly explained by residue location. AlphaMissense called 39% of cardiac variants likely benign, including Val122Ile and Thr60Ala, the 2 most common variants in a US registry; Val30Met was ambiguous and Leu58His likely pathogenic. A prespecified replication using protocol-assigned phenotype classes was underpowered and not significant. AlphaMissense and protein language models underestimate the pathogenicity of cardiac TTR variants. A low score should not count against a TTR variant or a cardiac phenotype.", "doi": "10.21203/rs.3.rs-12020738/v1", "url": "https://doi.org/10.21203/rs.3.rs-12020738/v1", "published": "2026-12-22", "venue": "Research Square", "source": "Preprint", "set_name": "protein language models", "score": 2.0}</script>
+</div>
+<div class="paper" data-doi="10.20944/preprints202612.2153.v1">
+<div class="head"><span class="score ai" title="Gemini (gemini-3.1-flash-lite)"><span class="tag">AI</span>6</span><span class="score" style="--fill:20%" title="PaperFeed&#x27;s own score out of 10 - &#x27;protein structure prediction&#x27; in abstract; published 3 days ago">2.0</span><a class="title" href="https://doi.org/10.20944/preprints202612.2153.v1">Inference-Time Information and Reference Selection in Protein Structure Recovery</a></div>
+<p class="byline">Su Y</p>
+<p class="ai-why">Relevant analysis of how inference-time inputs affect structural model performance, though lacks architectural innovation.</p>
+<p class="why">&#x27;protein structure prediction&#x27; in abstract; published 3 days ago</p>
+<div class="tags"><span class="badge new">new</span> <span class="badge preprint">Preprint</span> <a class="badge oa" href="https://doi.org/10.20944/preprints202612.2153.v1">free full text</a>Preprints.org &middot; 2026-12-21 &middot; doi:10.20944/preprints202612.2153.v1</div>
+<div class="metrics"><span class="metric quiet" title="Published too recently for anyone to have cited it. A zero here would be a verdict, not a fact.">too new to have citations</span></div>
+
+<details><summary>Abstract</summary><p>Protein structure prediction depends as much on inference-time information as on the model. Residue, segment, contact and coordinate scores can diverge. Historical three-state agreements (88% and 90–92%) measure homologue divergence, not prediction accuracy. We tested 408 domains released after the AlphaFold2 training cutoff, one per sampled homologous superfamily in the Class, Architecture, Topology and Homologous superfamily (CATH) classification. Eleven inference conditions covered seven model weight sets. Multiple-sequence alignment raised three-state accuracy by 24.01 percentage points and contact average precision by 0.751. Strict recall requiring exact β-turn start and subtype gained…</p></details>
+<script type="application/json" class="pf-paper">{"title": "Inference-Time Information and Reference Selection in Protein Structure Recovery", "authors": ["Su Y"], "abstract": "Protein structure prediction depends as much on inference-time information as on the model. Residue, segment, contact and coordinate scores can diverge. Historical three-state agreements (88% and 90\u201392%) measure homologue divergence, not prediction accuracy. We tested 408 domains released after the AlphaFold2 training cutoff, one per sampled homologous superfamily in the Class, Architecture, Topology and Homologous superfamily (CATH) classification. Eleven inference conditions covered seven model weight sets. Multiple-sequence alignment raised three-state accuracy by 24.01 percentage points and contact average precision by 0.751. Strict recall requiring exact \u03b2-turn start and subtype gained 43.99 points. Detection precision rose from 30.4% to 81.7%, and false-positive windows fell 78.2%. Three-state recovery remained near 94% among domains sharing less than 30% identity with pre-cutoff structures, exceeding both historical references. Smaller gains for AlphaFold 3 and Boltz-1 were consistent with stronger single-sequence baselines. With donor choice separated from residue correspondence, near donors outperformed far donors by 12.18 points [10.5, 13.9] across 479 CATH superfamilies. The family contrast in Structural Classification of Proteins\u2014extended (SCOPe) remained unresolved. Exact agreement and segment overlap (SOV\u201999) disagreed on model order in 22 of 42 alphabet\u2013dataset cells. Interpretable comparisons require reporting inputs, references and scoring endpoints separately. Historical agreement benchmarks cannot define ceilings.", "doi": "10.20944/preprints202612.2153.v1", "url": "https://doi.org/10.20944/preprints202612.2153.v1", "published": "2026-12-21", "venue": "Preprints.org", "source": "Preprint", "set_name": "protein language models", "score": 2.0}</script>
+</div>
+<div class="paper" data-doi="10.34133/csbj.0302">
+<div class="head"><span class="score ai" title="Gemini (gemini-3.1-flash-lite)"><span class="tag">AI</span>4</span><span class="score" style="--fill:20%" title="PaperFeed&#x27;s own score out of 10 - &#x27;ESM-2&#x27; in abstract; published yesterday">2.0</span><a class="title" href="https://doi.org/10.34133/csbj.0302">PDeepPP: A Sequence-Based Language-Model Framework for Bioactive Peptide and PTM-Site Identification.</a></div>
+<p class="byline">Zhai J, Wang Z, Tang C, Cui C, Zhong H, Xu Z, Liu Y, Xu S, et al. <span class="affil">&mdash; School of Mathematics and Statistics</span></p>
+<p class="ai-why">Combines frozen ESM-2 with standard Transformers; useful if you are building similar task-specific sequence predictors.</p>
+<p class="why">&#x27;ESM-2&#x27; in abstract; published yesterday</p>
+<div class="tags"><span class="badge new">new</span> <span class="badge">PubMed</span> <a class="badge oa" href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC13893991/">free full text</a>Computational and structural biotechnology journal &middot; 2026-12-23 &middot; doi:10.34133/csbj.0302</div>
+<div class="metrics"><span class="metric quiet" title="Published too recently for anyone to have cited it. A zero here would be a verdict, not a fact.">too new to have citations</span><span class="metric" title="OpenAlex 2-year mean citedness for Computational and Structural Biotechnology Journal. It counts EVERY item the journal publishes, meeting abstracts and errata included, so journals with large abstract supplements read far below their reputation. Not an Impact Factor.">journal citedness 6.6 over 3,996 works<span class="src">OpenAlex</span></span><span class="metric" title="Listed in the Directory of Open Access Journals.">in DOAJ<span class="src">OpenAlex</span></span></div>
+
+<details><summary>Abstract</summary><p>Motivation: Sequence-based prediction can support the annotation of bioactive peptides (BPs) and protein posttranslational modification (PTM) sites, but evaluation can be affected by duplicate examples, small test sets, and class imbalance. Results: We present PDeepPP, a sequence-based framework trained as a separate model for each task that combines frozen ESM-2 representations with parallel Transformer and convolutional branches and scores peptide sequences for bioactivity and candidate residues of protein sequences for modification. The benchmark comprised 20 BP and 13 PTM tasks, evaluated with 5 training seeds (42 to 46) and validation-only model selection. On the 30% identity…</p></details>
+<script type="application/json" class="pf-paper">{"title": "PDeepPP: A Sequence-Based Language-Model Framework for Bioactive Peptide and PTM-Site Identification.", "authors": ["Zhai J", "Wang Z", "Tang C", "Cui C", "Zhong H", "Xu Z", "Liu Y", "Xu S", "Wang J", "Huang D", "Wei H", "Wang Z", "Lu T"], "abstract": "Motivation: Sequence-based prediction can support the annotation of bioactive peptides (BPs) and protein posttranslational modification (PTM) sites, but evaluation can be affected by duplicate examples, small test sets, and class imbalance. Results: We present PDeepPP, a sequence-based framework trained as a separate model for each task that combines frozen ESM-2 representations with parallel Transformer and convolutional branches and scores peptide sequences for bioactivity and candidate residues of protein sequences for modification. The benchmark comprised 20 BP and 13 PTM tasks, evaluated with 5 training seeds (42 to 46) and validation-only model selection. On the 30% identity sequence-cluster-disjoint BP comparison constructed with MMseqs2, PDeepPP obtained macro-average PR AUC, MCC, and balanced accuracy of 0.879, 0.536, and 0.764, respectively, compared with 0.838, 0.509, and 0.748 for the local UniDL4BioPep reproduction trained for 100 epochs, with higher PR AUC in all 20 BP tasks and significantly higher MCC and balanced accuracy; its PR AUC also exceeded that of a frozen ESM-2 shallow MLP (0.862). On parent-protein-disjoint PTM partitions, PDeepPP achieved the highest macro-average PR AUC (0.839 versus 0.721 for MusiteDeep and 0.828 for PhosF3C) and the highest macro-average MCC (0.774 versus 0.588 and 0.742), ranking first among the 3 models on PR AUC in 7 of the 13 PTM tasks; because 74.7% to 99.1% of the test sites lie in proteins that share a 30% identity cluster with a training protein, these results describe unseen proteins from families represented in training. Component and imbalance-strategy comparisons showed task-dependent effects rather than uniform gains. Availability and Implementation: Code, datasets, and pretrained models are available at https://github.com/fondress/PDeepPP and https://huggingface.co/fondress/PDeepPP.", "doi": "10.34133/csbj.0302", "url": "https://doi.org/10.34133/csbj.0302", "published": "2026-12-23", "venue": "Computational and structural biotechnology journal", "source": "PubMed", "set_name": "protein language models", "score": 2.0}</script>
+</div>
+<div class="paper" data-doi="10.4014/jmb.2608.08030">
+<div class="head"><span class="score ai" title="Gemini (gemini-3.1-flash-lite)"><span class="tag">AI</span>3</span><span class="score medium" style="--fill:50%" title="PaperFeed&#x27;s own score out of 10 - &#x27;protein language model&#x27; in title; published 2 days ago">5.0</span><a class="title" href="https://doi.org/10.4014/jmb.2608.08030">Predicting HLA Class I Allele Groups Associated with T-Cell Epitopes from Peptide Sequence: A Multi-Label Classification Approach with a Fine-Tuned Protein Language Model.</a></div>
+<p class="byline">Yu MS, Lee J, Lee Y, Ren J, Na D <span class="affil">&mdash; Chung-Ang University</span></p>
+<p class="ai-why">Focuses on fine-tuning PLMs for epitope classification; useful if you are working with imbalanced classification tasks.</p>
+<p class="why">&#x27;protein language model&#x27; in title; published 2 days ago</p>
+<div class="tags"><span class="badge new">new</span> <span class="badge">PubMed</span> <a class="badge oa" href="https://www.jmb.or.kr/journal/download_pdf.php?doi=10.4014/jmb.2608.08030">free full text</a>Journal of microbiology and biotechnology &middot; 2026-12-22 &middot; doi:10.4014/jmb.2608.08030</div>
+<div class="metrics"><span class="metric quiet" title="Published too recently for anyone to have cited it. A zero here would be a verdict, not a fact.">too new to have citations</span><span class="metric" title="OpenAlex 2-year mean citedness for Journal of Microbiology and Biotechnology. It counts EVERY item the journal publishes, meeting abstracts and errata included, so journals with large abstract supplements read far below their reputation. Not an Impact Factor.">journal citedness 3.9 over 5,925 works<span class="src">OpenAlex</span></span></div>
+<div class="chips"><span class="chip">Epitopes, T-Lymphocyte</span><span class="chip">Humans</span><span class="chip">Alleles</span><span class="chip">Histocompatibility Antigens Class I</span><span class="chip">Classification Algorithms</span></div>
+<details><summary>Abstract</summary><p>The rapid and accurate identification of peptide epitopes is a significant challenge in modern vaccine development. Predicting T-cell epitopes is particularly complex due to the necessity of considering Human Leukocyte Antigen (HLA) alleles. Furthermore, the practical application of existing prediction models is often hindered by their low accessibility, as they require users to input multiple complex parameters beyond the peptide sequence. To address these limitations, we developed a deep-learning-based framework that predicts Class I T-cell epitopes and their associated HLA Class I allele groups using only peptide sequences. To cope with severe class imbalance, we employed two stages of…</p></details>
+<script type="application/json" class="pf-paper">{"title": "Predicting HLA Class I Allele Groups Associated with T-Cell Epitopes from Peptide Sequence: A Multi-Label Classification Approach with a Fine-Tuned Protein Language Model.", "authors": ["Yu MS", "Lee J", "Lee Y", "Ren J", "Na D"], "abstract": "The rapid and accurate identification of peptide epitopes is a significant challenge in modern vaccine development. Predicting T-cell epitopes is particularly complex due to the necessity of considering Human Leukocyte Antigen (HLA) alleles. Furthermore, the practical application of existing prediction models is often hindered by their low accessibility, as they require users to input multiple complex parameters beyond the peptide sequence. To address these limitations, we developed a deep-learning-based framework that predicts Class I T-cell epitopes and their associated HLA Class I allele groups using only peptide sequences. To cope with severe class imbalance, we employed two stages of learning: (1) fine-tuning a pre-trained protein language model on T-cell epitope assay data to extract feature embeddings optimized for epitope classification and (2) developing a multi-label classification model using the embeddings to predict the association between Class I T-cell epitopes and nine HLA Class I allele groups. This two-step learning approach demonstrated considerable predictive power, despite being trained on limited and imbalanced data. A key strength of our framework is its ability to predict the HLA Class I allele groups annotated as restricting a given epitope. Our model maximizes accessibility by requiring only the peptide sequence as input. This offers significant potential for practical applications in translational research, including personalized vaccine development and immunotherapy.", "doi": "10.4014/jmb.2608.08030", "url": "https://doi.org/10.4014/jmb.2608.08030", "published": "2026-12-22", "venue": "Journal of microbiology and biotechnology", "source": "PubMed", "set_name": "protein language models", "score": 5.0}</script>
+</div>
+<div class="paper" data-doi="10.1093/bib/bbag697">
+<div class="head"><span class="score ai" title="Gemini (gemini-3.1-flash-lite)"><span class="tag">AI</span>3</span><span class="score" style="--fill:20%" title="PaperFeed&#x27;s own score out of 10 - &#x27;ESM-2&#x27; in abstract; published 3 days ago">2.0</span><a class="title" href="https://doi.org/10.1093/bib/bbag697">DeepCTS-B: transformer-based deep learning for prioritizing candidate sites associated with influenza B antigenic cluster transitions.</a></div>
+<p class="byline">Xie W, Liu J, Wang C, Zhang Z, Wang J, Peng Y, Ning K, Meng J, et al. <span class="affil">&mdash; College of Life Science and Technology</span></p>
+<p class="ai-why">Combines ESM-2 with CNNs for residue-level interpretation; potentially relevant if you need site-specific model explanations.</p>
+<p class="why">&#x27;ESM-2&#x27; in abstract; published 3 days ago</p>
+<div class="tags"><span class="badge new">new</span> <span class="badge">PubMed</span> <a class="badge oa" href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC13892984/">free full text</a>Briefings in bioinformatics &middot; 2026-12-21 &middot; doi:10.1093/bib/bbag697</div>
+<div class="metrics"><span class="metric quiet" title="Published too recently for anyone to have cited it. A zero here would be a verdict, not a fact.">too new to have citations</span><span class="metric" title="OpenAlex 2-year mean citedness for Briefings in Bioinformatics. It counts EVERY item the journal publishes, meeting abstracts and errata included, so journals with large abstract supplements read far below their reputation. Not an Impact Factor.">journal citedness 9.3 over 6,134 works<span class="src">OpenAlex</span></span><span class="metric" title="Listed in the Directory of Open Access Journals.">in DOAJ<span class="src">OpenAlex</span></span></div>
+<div class="chips"><span class="chip">Deep Learning</span><span class="chip">Influenza B virus</span><span class="chip">Antigens, Viral</span><span class="chip">Humans</span><span class="chip">Influenza, Human</span></div>
+<details><summary>Abstract</summary><p>Antigenic drift in seasonal influenza B virus (IBV) reduces vaccine effectiveness, yet sequence-based models provide limited residue-level interpretation of antigenic cluster transitions. We developed DeepCTS-B (deep learning for antigenic cluster transition sites in influenza B viruses), an interpretable framework combining evolutionary scale modeling 2 (ESM-2) representations with physicochemical features for B/Victoria to predict hemagglutination inhibition (HI)-defined pairwise antigenic relationships and prioritize transition-associated candidate sites. Residue-level attention (A), Shannon entropy (H), and information gain (IG) were integrated into an antigenicity score. Annual…</p></details>
+<script type="application/json" class="pf-paper">{"title": "DeepCTS-B: transformer-based deep learning for prioritizing candidate sites associated with influenza B antigenic cluster transitions.", "authors": ["Xie W", "Liu J", "Wang C", "Zhang Z", "Wang J", "Peng Y", "Ning K", "Meng J", "Jiang T"], "abstract": "Antigenic drift in seasonal influenza B virus (IBV) reduces vaccine effectiveness, yet sequence-based models provide limited residue-level interpretation of antigenic cluster transitions. We developed DeepCTS-B (deep learning for antigenic cluster transition sites in influenza B viruses), an interpretable framework combining evolutionary scale modeling 2 (ESM-2) representations with physicochemical features for B/Victoria to predict hemagglutination inhibition (HI)-defined pairwise antigenic relationships and prioritize transition-associated candidate sites. Residue-level attention (A), Shannon entropy (H), and information gain (IG) were integrated into an antigenicity score. Annual retrospective tests showed competitive performance with variation across years in both lineages. Top-K site masking in DeepCTS-B and complementary convolutional neural network (CNN) analyses compared A, H, IG, and their combinations. A + H + IG achieved the best mean masking rank in B/Victoria and the highest aggregate CNN performance among evaluated configurations in both lineages, supporting integrated prioritization of candidate sites. The primary per-transition Top-5 rule identified 22 B/Victoria and eight B/Yamagata candidate sites, including 13 and 3 in canonical antigenic regions, respectively. Some candidate-site substitutions, including N165K and N197D, have published experimental or serological support. Candidate-site-prior CNNs achieved higher cross-year area under the receiver operating characteristic curve (AUROC) and area under the precision-recall curve (AUPRC) than CNNs using canonical-site priors or no positional priors. In no-prior CNNs, SHapley Additive exPlanations and joint masking supported candidate-site predictive contributions. Masking-induced AUROC reductions exceeded random controls at Benjamini-Hochberg (BH)-adjusted q \u003c 0.05 in 6/10 B/Victoria and 4/7 B/Yamagata years. A retrospective prevalence rule matched the cluster containing the World Health Organization-recommended B/Victoria vaccine strain at 13 of 15 decision points during 2018-25. DeepCTS-B generates testable hypotheses about IBV antigenic evolution and supports auxiliary retrospective vaccine-strain assessment, providing a foundation for future prospective evaluation and functional validation.", "doi": "10.1093/bib/bbag697", "url": "https://doi.org/10.1093/bib/bbag697", "published": "2026-12-21", "venue": "Briefings in bioinformatics", "source": "PubMed", "set_name": "protein language models", "score": 2.0}</script>
+</div>
+<details class="rest"><summary>Show the other 7</summary>
+<div class="paper" data-doi="10.1016/j.compbiolchem.2026.109679">
+<div class="head"><span class="score ai" title="Gemini (gemini-3.1-flash-lite)"><span class="tag">AI</span>3</span><span class="score" style="--fill:10%" title="PaperFeed&#x27;s own score out of 10 - published 2 days ago">1.0</span><a class="title" href="https://doi.org/10.1016/j.compbiolchem.2026.109679">ProstEDTI: Achieving high-precision prediction of drug-target interactions using the advanced pre-trained architecture ProstT5 and the ENN undersampling algorithm.</a></div>
+<p class="byline">Zuo Y, Yan H, Wu X, Ge F, Cao Y, Fei S, Liang J, Ning Q <span class="affil">&mdash; School of Artificial Intelligence and Computer Science</span></p>
+<p class="ai-why">Uses ProstT5 and Mol2vec; relevant only if you strictly need drug-target interaction architectures.</p>
+<p class="why">published 2 days ago</p>
+<div class="tags"><span class="badge new">new</span> <span class="badge">PubMed</span>Computational biology and chemistry &middot; 2026-12-22 &middot; doi:10.1016/j.compbiolchem.2026.109679</div>
+<div class="metrics"><span class="metric quiet" title="Published too recently for anyone to have cited it. A zero here would be a verdict, not a fact.">too new to have citations</span><span class="metric" title="OpenAlex 2-year mean citedness for Computational Biology and Chemistry. It counts EVERY item the journal publishes, meeting abstracts and errata included, so journals with large abstract supplements read far below their reputation. Not an Impact Factor.">journal citedness 4.1 over 3,779 works<span class="src">OpenAlex</span></span></div>
+<div class="chips"><span class="chip">Drug-Target Interaction Prediction</span><span class="chip">Ensemble system</span><span class="chip">Interpretation technique</span><span class="chip">Protein language model</span><span class="chip">Undersampling algorithm</span></div>
+<details><summary>Abstract</summary><p>Accurate prediction of drug-target interactions (DTIs) is fundamental to drug discovery and drug repurposing. However, existing methods still face several challenges, including duplicated data and conflicting labels, redundancy in high-dimensional representations, class imbalance, and limited model interpretability. In this study, we propose ProstEDTI, a reproducible and interpretable framework for DTI prediction. First, the BindingDB data were subjected to global pair-level deduplication, removal of label-conflicting pairs, and stratified re-splitting to construct a unique and label-consistent drug-target dataset. Subsequently, 64-dimensional Mol2vec drug representations were integrated…</p></details>
+<script type="application/json" class="pf-paper">{"title": "ProstEDTI: Achieving high-precision prediction of drug-target interactions using the advanced pre-trained architecture ProstT5 and the ENN undersampling algorithm.", "authors": ["Zuo Y", "Yan H", "Wu X", "Ge F", "Cao Y", "Fei S", "Liang J", "Ning Q"], "abstract": "Accurate prediction of drug-target interactions (DTIs) is fundamental to drug discovery and drug repurposing. However, existing methods still face several challenges, including duplicated data and conflicting labels, redundancy in high-dimensional representations, class imbalance, and limited model interpretability. In this study, we propose ProstEDTI, a reproducible and interpretable framework for DTI prediction. First, the BindingDB data were subjected to global pair-level deduplication, removal of label-conflicting pairs, and stratified re-splitting to construct a unique and label-consistent drug-target dataset. Subsequently, 64-dimensional Mol2vec drug representations were integrated with 1,024-dimensional ProstT5 target sequence-structure representations, and XGBoost-based SHAP feature selection was performed independently within each cross-validation training fold, with Top320 retained in the selected configuration.On this basis, Pseudo-WkNNIR local priors, PU reliability weighting, and Edited Nearest Neighbours (ENN) undersampling were introduced to reduce the effects of suspicious negative samples, class imbalance, and local boundary noise. Final predictions were obtained using an equal-weight XGBoost-LightGBM soft-voting ensemble. Development-set 10-fold cross-validation, ablation studies, and parameter sensitivity analyses informed the choice of SHAP Top320, ENN, a decision threshold of 0.5, and equal-weight fusion. On the independent test set, ProstEDTI achieved SN, SP, ACC, MCC, AUC, and AUPR values of 0.7882, 0.9301, 0.8969, 0.7141, 0.9420, and 0.8425, respectively, and demonstrated more competitive overall performance than the reproduced modern DTI baseline models under a unified data and evaluation protocol. Furthermore, SHAP, LIME, molecular substructure tracing, and K-mer-based auxiliary interpretation were jointly employed to examine the basis of model predictions from the perspectives of global feature contributions, local prediction decisions, chemical substructures, and amino acid types. A case study involving the SARS-CoV-2 3CL protease further showed that ProstEDTI can provide computational support for candidate drug screening and hypothesis generation in drug repurposing. Overall, ProstEDTI provides a reliable computational framework for DTI prediction by jointly addressing data quality, structure-aware representation, imbalanced learning, and multi-level interpretability. To facilitate academic research and reproducibility, all experimental code and the complete dataset are publicly available on GitHub (https://github.com/YHJ3298/ProstEDTI.git). In addition, we developed a freely accessible web server for convenient use of ProstEDTI (www.prostedti.com).", "doi": "10.1016/j.compbiolchem.2026.109679", "url": "https://doi.org/10.1016/j.compbiolchem.2026.109679", "published": "2026-12-22", "venue": "Computational biology and chemistry", "source": "PubMed", "set_name": "protein language models", "score": 1.0}</script>
+</div>
+<div class="paper" data-doi="10.1016/j.micres.2026.128881">
+<div class="head"><span class="score ai" title="Gemini (gemini-3.1-flash-lite)"><span class="tag">AI</span>2</span><span class="score" style="--fill:20%" title="PaperFeed&#x27;s own score out of 10 - &#x27;protein language model&#x27; in abstract; published 2 days ago">2.0</span><a class="title" href="https://doi.org/10.1016/j.micres.2026.128881">Evolutionary-scale pretraining enables the design of antimicrobial peptides with broad-spectrum activity and antibiotic synergy via membrane targeting.</a></div>
+<p class="byline">Yu Z, Xiao B, Xia Y, Zhao C, Lin J, Wen Z, Li X, Huang J, et al. <span class="affil">&mdash; Shenzhen Nanshan People&#x27;s Hospital</span></p>
+<p class="ai-why">A domain-specific generative pipeline; likely too specialized unless you are specifically designing antimicrobial peptides.</p>
+<p class="why">&#x27;protein language model&#x27; in abstract; published 2 days ago</p>
+<div class="tags"><span class="badge new">new</span> <span class="badge">PubMed</span>Microbiological research &middot; 2026-12-22 &middot; doi:10.1016/j.micres.2026.128881</div>
+<div class="metrics"><span class="metric quiet" title="Published too recently for anyone to have cited it. A zero here would be a verdict, not a fact.">too new to have citations</span><span class="metric" title="OpenAlex 2-year mean citedness for Microbiological Research. It counts EVERY item the journal publishes, meeting abstracts and errata included, so journals with large abstract supplements read far below their reputation. Not an Impact Factor.">journal citedness 9.9 over 4,090 works<span class="src">OpenAlex</span></span></div>
+<div class="chips"><span class="chip">AMPevo</span><span class="chip">Antimicrobial Peptides</span><span class="chip">CRE</span><span class="chip">Cardiolipin</span><span class="chip">MRSA</span></div>
+<details><summary>Abstract</summary><p>The increasing prevalence of antimicrobial resistance highlights the urgent need for efficient discovery of novel antimicrobial peptides (AMPs). Here, we present AMPevo, a pretraining-based encoder-decoder framework designed for controllable de novo generation of AMPs within the discrete amino acid sequence space. AMPevo captures evolutionary-scale protein representations by initializing and fine-tuning its encoder using the ESM-2 protein language model, followed by training on experimentally validated AMP datasets to learn AMP-specific sequence features and physicochemical properties. We further integrate AMPevo with antimicrobial activity classification and minimum inhibitory…</p></details>
+<script type="application/json" class="pf-paper">{"title": "Evolutionary-scale pretraining enables the design of antimicrobial peptides with broad-spectrum activity and antibiotic synergy via membrane targeting.", "authors": ["Yu Z", "Xiao B", "Xia Y", "Zhao C", "Lin J", "Wen Z", "Li X", "Huang J", "Zhang H", "Hu J", "Chen Z", "Li P", "Zhan W", "Li Y", "Hou T", "Wang J", "Zheng J"], "abstract": "The increasing prevalence of antimicrobial resistance highlights the urgent need for efficient discovery of novel antimicrobial peptides (AMPs). Here, we present AMPevo, a pretraining-based encoder-decoder framework designed for controllable de novo generation of AMPs within the discrete amino acid sequence space. AMPevo captures evolutionary-scale protein representations by initializing and fine-tuning its encoder using the ESM-2 protein language model, followed by training on experimentally validated AMP datasets to learn AMP-specific sequence features and physicochemical properties. We further integrate AMPevo with antimicrobial activity classification and minimum inhibitory concentration (MIC) prediction models, establishing a unified pipeline for AMP generation, filtration, and validation. Through this pipeline, 18 candidate peptides were selected for experimental evaluation, two peptides demonstrated broad-spectrum efficacy against multidrug-resistant pathogens and may via membrane-targeting mechanisms. Notably, they also synergistically enhanced the activity of polymyxin B against Escherichia coli. These findings establish AMPevo as an effective framework for accelerating the discovery of functional antimicrobial peptides.", "doi": "10.1016/j.micres.2026.128881", "url": "https://doi.org/10.1016/j.micres.2026.128881", "published": "2026-12-22", "venue": "Microbiological research", "source": "PubMed", "set_name": "protein language models", "score": 2.0}</script>
+</div>
+<div class="paper" data-doi="10.1093/bib/bbag692">
+<div class="head"><span class="score ai" title="Gemini (gemini-3.1-flash-lite)"><span class="tag">AI</span>2</span><span class="score" style="--fill:20%" title="PaperFeed&#x27;s own score out of 10 - &#x27;ESM-2&#x27; in abstract; published 2 days ago">2.0</span><a class="title" href="https://doi.org/10.1093/bib/bbag692">A homology-aware benchmarking framework for antiretroviral peptide identification and multi-label target/activity prediction.</a></div>
+<p class="byline">Kao HJ, Chang YH, Chi YH, Chen CH, Yu CL, Huang CC, Pan CY, Tseng YJ, et al. <span class="affil">&mdash; MacKay Medical University</span></p>
+<p class="ai-why">Provides a benchmarking framework rather than a general-purpose model architecture you can apply.</p>
+<p class="why">&#x27;ESM-2&#x27; in abstract; published 2 days ago</p>
+<div class="tags"><span class="badge new">new</span> <span class="badge">PubMed</span> <a class="badge oa" href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC13895344/">free full text</a>Briefings in bioinformatics &middot; 2026-12-22 &middot; doi:10.1093/bib/bbag692</div>
+<div class="metrics"><span class="metric quiet" title="Published too recently for anyone to have cited it. A zero here would be a verdict, not a fact.">too new to have citations</span><span class="metric" title="OpenAlex 2-year mean citedness for Briefings in Bioinformatics. It counts EVERY item the journal publishes, meeting abstracts and errata included, so journals with large abstract supplements read far below their reputation. Not an Impact Factor.">journal citedness 9.3 over 6,134 works<span class="src">OpenAlex</span></span><span class="metric" title="Listed in the Directory of Open Access Journals.">in DOAJ<span class="src">OpenAlex</span></span></div>
+<div class="chips"><span class="chip">Peptides</span><span class="chip">Benchmarking</span><span class="chip">Prediction Algorithms</span><span class="chip">Humans</span><span class="chip">Computational Biology</span></div>
+<details><summary>Abstract</summary><p>Antiretroviral peptides (ARVPs) are promising candidates for peptide-based therapeutics, yet computational studies in this area are often limited by heterogeneous curation, homology leakage, and evaluation settings that do not reflect retrovirus-specific candidate prioritization. We present iDARVP as a homology-aware benchmarking and analysis framework, illustrated through a two-stage implementation. Stage 1 evaluates binary ARVP identification under an easier balanced matched-background setting and a harder annotation-based stress set containing non-Retroviridae antiviral peptides, whereas Stage 2 evaluates multi-label prediction across seven source-annotated target/activity categories…</p></details>
+<script type="application/json" class="pf-paper">{"title": "A homology-aware benchmarking framework for antiretroviral peptide identification and multi-label target/activity prediction.", "authors": ["Kao HJ", "Chang YH", "Chi YH", "Chen CH", "Yu CL", "Huang CC", "Pan CY", "Tseng YJ", "Huang KY", "Weng SL"], "abstract": "Antiretroviral peptides (ARVPs) are promising candidates for peptide-based therapeutics, yet computational studies in this area are often limited by heterogeneous curation, homology leakage, and evaluation settings that do not reflect retrovirus-specific candidate prioritization. We present iDARVP as a homology-aware benchmarking and analysis framework, illustrated through a two-stage implementation. Stage 1 evaluates binary ARVP identification under an easier balanced matched-background setting and a harder annotation-based stress set containing non-Retroviridae antiviral peptides, whereas Stage 2 evaluates multi-label prediction across seven source-annotated target/activity categories under an operational hom40 whole-cluster assignment. Classical k-mer, Evolutionary Scale Modeling 2 (ESM-2) embedding, and fusion baselines were assessed using validation-only model selection and threshold calibration. Following provenance review, 11 Negative-B records with explicit Anti-HIV provenance were excluded from the primary hard-set denominator. After these corrections, kmer13 and ESM2-t6 both performed strongly on test_easy (area under the receiver operating characteristic curve [AUROC]: 0.9680 and 0.9660) but weakly on test_hard (0.2736 and 0.3515), with wide cluster-bootstrap intervals; a training-neighbor-excluded sensitivity preserved the qualitative easy-hard gap. Stage 2 results remained strongest overall for the kmer13 baseline among the five controlled comparisons, while rare labels remained data-limited. Top-K retrieval on the hard set was limited for both Stage 1 baselines and cluster-aware intervals were wide. iDARVP therefore contributes a reproducible evaluation setting and evidence framework rather than a claim of universally superior prediction.", "doi": "10.1093/bib/bbag692", "url": "https://doi.org/10.1093/bib/bbag692", "published": "2026-12-22", "venue": "Briefings in bioinformatics", "source": "PubMed", "set_name": "protein language models", "score": 2.0}</script>
+</div>
+<div class="paper" data-doi="10.64898/2026.12.18.774794">
+<div class="head"><span class="score ai" title="Gemini (gemini-3.1-flash-lite)"><span class="tag">AI</span>2</span><span class="score" style="--fill:20%" title="PaperFeed&#x27;s own score out of 10 - &#x27;protein language model&#x27; in abstract; published 3 days ago">2.0</span><a class="title" href="https://doi.org/10.64898/2026.12.18.774794">Generative AI models imprint signatures on protein sequences</a></div>
+<p class="byline">Chen Z, He Y, Yu C, Li S, Li M, Bu D</p>
+<p class="ai-why">Investigates signature detection in generated sequences; interesting, but lacks immediately applicable architectural insights.</p>
+<p class="why">&#x27;protein language model&#x27; in abstract; published 3 days ago</p>
+<div class="tags"><span class="badge new">new</span> <span class="badge preprint">Preprint</span> <a class="badge oa" href="https://doi.org/10.64898/2026.12.18.774794">free full text</a>bioRxiv &middot; 2026-12-21 &middot; doi:10.64898/2026.12.18.774794</div>
+<div class="metrics"><span class="metric quiet" title="Published too recently for anyone to have cited it. A zero here would be a verdict, not a fact.">too new to have citations</span></div>
+
+<details><summary>Abstract</summary><p>As AI-designed proteins increasingly enter biological research, tracing their origins is vital for provenance transparency, reliable data reuse and biosecurity oversight, yet how much origin information persists in amino-acid sequences alone remains unclear. Here we use protein language model representations to investigate sequence-based detection and source attribution across 30 generators. Under the original generation settings, our detectors distinguish AI-generated from natural proteins with a mean AUROC of 0.968 across generators excluded from training. Detection remains strong after matching sequences for length and ten statistical properties, and AI-origin signals persist in…</p></details>
+<script type="application/json" class="pf-paper">{"title": "Generative AI models imprint signatures on protein sequences", "authors": ["Chen Z", "He Y", "Yu C", "Li S", "Li M", "Bu D"], "abstract": "As AI-designed proteins increasingly enter biological research, tracing their origins is vital for provenance transparency, reliable data reuse and biosecurity oversight, yet how much origin information persists in amino-acid sequences alone remains unclear. Here we use protein language model representations to investigate sequence-based detection and source attribution across 30 generators. Under the original generation settings, our detectors distinguish AI-generated from natural proteins with a mean AUROC of 0.968 across generators excluded from training. Detection remains strong after matching sequences for length and ten statistical properties, and AI-origin signals persist in experimentally supported designs. Source attribution achieves 78.96% balanced accuracy among known generators. Even with identical natural backbones, generators produce distinguishable sequences. Patterns of source attribution errors further reveal how detection performance transfers across generative models. Together, these findings provide sequence-level evidence and an evaluation framework for traceable biological research in the generative AI era.", "doi": "10.64898/2026.12.18.774794", "url": "https://doi.org/10.64898/2026.12.18.774794", "published": "2026-12-21", "venue": "bioRxiv", "source": "Preprint", "set_name": "protein language models", "score": 2.0}</script>
+</div>
+<div class="paper" data-doi="10.1038/s41467-026-80484-x">
+<div class="head"><span class="score ai" title="Gemini (gemini-3.1-flash-lite)"><span class="tag">AI</span>1</span><span class="score" style="--fill:20%" title="PaperFeed&#x27;s own score out of 10 - &#x27;protein language model&#x27; in abstract; published 2 days ago">2.0</span><a class="title" href="https://doi.org/10.1038/s41467-026-80484-x">Phage-mediated horizontal transfer of multidrug resistance islands in the human gut microbiome.</a></div>
+<p class="byline">He L, Zhang W, Wang C, Zou Q, Wang Y <span class="affil">&mdash; Institute of Fundamental and Frontier Sciences</span></p>
+<p class="ai-why">Application-heavy paper on metagenomics; offers little architectural innovation for your general research.</p>
+<p class="why">&#x27;protein language model&#x27; in abstract; published 2 days ago</p>
+<div class="tags"><span class="badge new">new</span> <span class="badge">PubMed</span> <a class="badge oa" href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC13893635/">free full text</a>Nature communications &middot; 2026-12-22 &middot; doi:10.1038/s41467-026-80484-x</div>
+<div class="metrics"><span class="metric quiet" title="Published too recently for anyone to have cited it. A zero here would be a verdict, not a fact.">too new to have citations</span><span class="metric" title="OpenAlex 2-year mean citedness for Nature Communications. It counts EVERY item the journal publishes, meeting abstracts and errata included, so journals with large abstract supplements read far below their reputation. Not an Impact Factor.">journal citedness 20.9 over 95,383 works<span class="src">OpenAlex</span></span><span class="metric" title="Listed in the Directory of Open Access Journals.">in DOAJ<span class="src">OpenAlex</span></span></div>
+<div class="chips"><span class="chip">Humans</span><span class="chip">Gene Transfer, Horizontal</span><span class="chip">Bacteriophages</span><span class="chip">Drug Resistance, Multiple, Bacterial</span><span class="chip">Gastrointestinal Microbiome</span></div>
+<details><summary>Abstract</summary><p>The spread of antimicrobial resistance is commonly associated with the dissemination of antibiotic resistance genes (ARGs) via horizontal gene transfer. However, whether resistance is organized, mobilized and selected as higher-order genetic units in phage-mediated contexts remains unclear. We developed ARG-DPLM, a dual protein language model framework enabling sensitive identification of divergent ARGs. Applying this framework to 1722 human gut metagenomic samples spanning the Human Development Index (HDI) gradient, we constructed a global atlas of phage-associated resistance determinants. Our analyses reveal that temperate phages, especially prophages, represent the predominant genomic…</p></details>
+<script type="application/json" class="pf-paper">{"title": "Phage-mediated horizontal transfer of multidrug resistance islands in the human gut microbiome.", "authors": ["He L", "Zhang W", "Wang C", "Zou Q", "Wang Y"], "abstract": "The spread of antimicrobial resistance is commonly associated with the dissemination of antibiotic resistance genes (ARGs) via horizontal gene transfer. However, whether resistance is organized, mobilized and selected as higher-order genetic units in phage-mediated contexts remains unclear. We developed ARG-DPLM, a dual protein language model framework enabling sensitive identification of divergent ARGs. Applying this framework to 1722 human gut metagenomic samples spanning the Human Development Index (HDI) gradient, we constructed a global atlas of phage-associated resistance determinants. Our analyses reveal that temperate phages, especially prophages, represent the predominant genomic contexts harbouring phage-associated ARGs, with increased representation of prophage-associated viral genomes in high-HDI populations. ARGs are not randomly distributed but are organized into modular resistance islands tightly coupled with mobile genetic elements (MGEs), forming composite units with a division of functional roles. Across the HDI gradient, phage-associated resistance islands exhibited distinct compositional profiles, with multidrug resistance remaining predominant, but significant variation emerged in phage-related MGE modules, glycopeptide resistance, and several lower-abundance resistance genes. Together, these findings support a modular framework for understanding phage-associated resistance organization and highlight the importance of incorporating mobile genetic contexts into global antimicrobial resistance surveillance.", "doi": "10.1038/s41467-026-80484-x", "url": "https://doi.org/10.1038/s41467-026-80484-x", "published": "2026-12-22", "venue": "Nature communications", "source": "PubMed", "set_name": "protein language models", "score": 2.0}</script>
+</div>
+<div class="paper" data-doi="10.1016/j.cbpa.2026.102843" data-secondary="1">
+<div class="head"><span class="score ai" title="Gemini (gemini-3.1-flash-lite)"><span class="tag">AI</span>1</span><span class="score" style="--fill:10%" title="PaperFeed&#x27;s own score out of 10 - published 3 days ago">1.0</span><a class="title" href="https://doi.org/10.1016/j.cbpa.2026.102843">Genomic enzymology for biocatalysis: How sequence, structure, and AI are reshaping enzyme discovery.</a></div>
+<p class="byline">Zallot R, Patro CPK, Oberg N, Davidson RB, Gerlt JA, Yew WS <span class="affil">&mdash; National Centre for Engineering Biology (NCEB)</span></p>
+<p class="ai-why">A high-level review of enzymology; contains no actionable model architectures or new embedding techniques.</p>
+<p class="why">published 3 days ago</p>
+<div class="tags"><span class="badge new">new</span> <span class="badge">PubMed</span> <span class="badge kind">Review</span> <a class="badge oa" href="https://doi.org/10.1016/j.cbpa.2026.102843">free full text</a>Current opinion in chemical biology &middot; 2026-12-21 &middot; doi:10.1016/j.cbpa.2026.102843</div>
+<div class="metrics"><span class="metric quiet" title="Published too recently for anyone to have cited it. A zero here would be a verdict, not a fact.">too new to have citations</span><span class="metric" title="OpenAlex 2-year mean citedness for Current Opinion in Chemical Biology. It counts EVERY item the journal publishes, meeting abstracts and errata included, so journals with large abstract supplements read far below their reputation. Not an Impact Factor.">journal citedness 8.0 over 3,579 works<span class="src">OpenAlex</span></span></div>
+
+<details><summary>Abstract</summary><p>The gap between predicted protein sequences and experimentally characterised enzymes continues to widen, making function assignment the rate-limiting step in biocatalyst discovery. Here we review the most recent advances in genomic enzymology: the practice of turning sequences and their genome-context into testable functional hypotheses. Sequence similarity networks and genome-neighbourhood analyses remain the backbone, increasingly built upon by artificial intelligence approaches, predominantly machine learning: structure-based clustering and protein language-model embeddings. We trace this &quot;predict, then prove&quot; paradigm across chemical biology, synthetic biology, enzymology and industrial…</p></details>
+<script type="application/json" class="pf-paper">{"title": "Genomic enzymology for biocatalysis: How sequence, structure, and AI are reshaping enzyme discovery.", "authors": ["Zallot R", "Patro CPK", "Oberg N", "Davidson RB", "Gerlt JA", "Yew WS"], "abstract": "The gap between predicted protein sequences and experimentally characterised enzymes continues to widen, making function assignment the rate-limiting step in biocatalyst discovery. Here we review the most recent advances in genomic enzymology: the practice of turning sequences and their genome-context into testable functional hypotheses. Sequence similarity networks and genome-neighbourhood analyses remain the backbone, increasingly built upon by artificial intelligence approaches, predominantly machine learning: structure-based clustering and protein language-model embeddings. We trace this \"predict, then prove\" paradigm across chemical biology, synthetic biology, enzymology and industrial translation, highlighting previously unrealised enzymatic capabilities, new-to-nature reactivities and newly mined workhorse enzymes. Open challenges in validation, pipeline standardisation and academic-to-industrial translation point toward convergence into unified discovery platforms.", "doi": "10.1016/j.cbpa.2026.102843", "url": "https://doi.org/10.1016/j.cbpa.2026.102843", "published": "2026-12-21", "venue": "Current opinion in chemical biology", "source": "PubMed", "set_name": "protein language models", "score": 1.0}</script>
+</div>
+<div class="paper" data-doi="10.21203/rs.3.rs-11965848/v1">
+<div class="head"><span class="score ai" title="Gemini (gemini-3.1-flash-lite)"><span class="tag">AI</span>0</span><span class="score" style="--fill:20%" title="PaperFeed&#x27;s own score out of 10 - &#x27;ESM-2&#x27; in abstract; published 3 days ago">2.0</span><a class="title" href="https://doi.org/10.21203/rs.3.rs-11965848/v1">Thermal adaptation spares the catalytic neighborhood in bacterial serine proteases</a></div>
+<p class="byline">Saadu A, Adam AS, Jiddah NU, Chukamnerd A, Chaopreecha J, Petsuriyawong B, Dejsuk N, Dechayuenyong P, et al.</p>
+<p class="ai-why">Purely biological study on protease evolution; contains no model architectures or embeddings applicable to your work.</p>
+<p class="why">&#x27;ESM-2&#x27; in abstract; published 3 days ago</p>
+<div class="tags"><span class="badge new">new</span> <span class="badge preprint">Preprint</span> <a class="badge oa" href="https://doi.org/10.21203/rs.3.rs-11965848/v1">free full text</a>Research Square &middot; 2026-12-21 &middot; doi:10.21203/rs.3.rs-11965848/v1</div>
+<div class="metrics"><span class="metric quiet" title="Published too recently for anyone to have cited it. A zero here would be a verdict, not a fact.">too new to have citations</span></div>
+
+<details><summary>Abstract</summary><p>Background Although thermal adaptation of proteins is well characterized at the aggregate level, compositional signatures are typically measured over entire proteins and therefore cannot resolve the spatial distribution of adaptive changes within a fold. Mutational studies predict that substitutions conferring stability are disfavored at catalytic sites, implying that thermal adaptation should be spatially non-uniform and concentrated away from the catalytic machinery. Testing this geometric prediction requires, simultaneously, phylogenetic control at scale, a matched within-protein null, and a readout that is independent of a chosen descriptor set. To our knowledge, all three requirements…</p></details>
+<script type="application/json" class="pf-paper">{"title": "Thermal adaptation spares the catalytic neighborhood in bacterial serine proteases", "authors": ["Saadu A", "Adam AS", "Jiddah NU", "Chukamnerd A", "Chaopreecha J", "Petsuriyawong B", "Dejsuk N", "Dechayuenyong P", "Jongruja N"], "abstract": "Background Although thermal adaptation of proteins is well characterized at the aggregate level, compositional signatures are typically measured over entire proteins and therefore cannot resolve the spatial distribution of adaptive changes within a fold. Mutational studies predict that substitutions conferring stability are disfavored at catalytic sites, implying that thermal adaptation should be spatially non-uniform and concentrated away from the catalytic machinery. Testing this geometric prediction requires, simultaneously, phylogenetic control at scale, a matched within-protein null, and a readout that is independent of a chosen descriptor set. To our knowledge, all three requirements have not yet been integrated for any enzyme family. Results Across 10,674 bacterial and archaeal serine proteases spanning three unrelated clans and 1,485 sequence clades, seven physicochemical descriptors tracked optimal growth temperature. In every case, the adaptive signal was localized to size- and burial-matched control patches rather than to regions within 10 \u00c5 of the catalytic serine. An exact per-residue decomposition of an ESM-2 temperature regressor reproduced this exclusion without predefined descriptors and revealed a continuous spatial gradient, increasing from 1.297 within 5 \u00c5 of the catalytic serine to 2.490 beyond 32 \u00c5. This spatial exclusion was robust across pocket radii of 6\u201310 \u00c5, solvent-exposure strata, and experimental structures outside the AlphaFold training set. Elastic-network flexibility showed no pocket\u2013control difference, excluding a compositional-scale effect. Conclusions Across 10,674 bacterial and archaeal serine proteases spanning three unrelated clans and 1,485 sequence clades, seven physicochemical descriptors tracked optimal growth temperature. In every case, the adaptive signal was localized to size- and burial-matched control patches rather than to regions within 10 \u00c5 of the catalytic serine. An exact per-residue decomposition of an ESM-2 temperature regressor reproduced this exclusion without predefined descriptors and revealed a continuous spatial gradient, increasing from 1.297 within 5 \u00c5 of the catalytic serine to 2.490 beyond 32 \u00c5. This spatial exclusion was robust across pocket radii of 6\u201310 \u00c5, solvent-exposure strata, and experimental structures outside the AlphaFold training set. Elastic-network flexibility showed no pocket\u2013control difference, excluding a compositional-scale effect.", "doi": "10.21203/rs.3.rs-11965848/v1", "url": "https://doi.org/10.21203/rs.3.rs-11965848/v1", "published": "2026-12-21", "venue": "Research Square", "source": "Preprint", "set_name": "protein language models", "score": 2.0}</script>
+</div>
+</details>
+</div></details>
+<details class="set" id="s-idh1-glioblastoma" open><summary><div class="setbar">
+<span>IDH1 glioblastoma</span>
+<span class="setcount">5 &middot; 5 new</span></div></summary><div class="setbody">
+<div class="paper" data-doi="10.21203/rs.3.rs-11977405/v1">
+<div class="head"><span class="score ai" title="Gemini (gemini-3.1-flash-lite)"><span class="tag">AI</span>4</span><span class="score strong" style="--fill:85%" title="PaperFeed&#x27;s own score out of 10 - &#x27;IDH1&#x27; in title; &#x27;glioma&#x27; in title; 2 of 2 concepts in the title; published 4 days ago">8.5</span><a class="title" href="https://doi.org/10.21203/rs.3.rs-11977405/v1">Small extracellular vesicles-based liquid biopsy enables sensitive detection of IDH1 mutation in glioma</a></div>
+<p class="byline">He Y, Kumar A, Singh S, Kim S, Su Y, Almousa S, Herpai D, Fansler A, et al.</p>
+<p class="ai-why">Liquid biopsy approach for IDH1 detection; useful for diagnostics, but lacks the deep multi-omics biology you seek.</p>
+<p class="why">&#x27;IDH1&#x27; in title; &#x27;glioma&#x27; in title; 2 of 2 concepts in the title; published 4 days ago</p>
+<div class="tags"><span class="badge new">new</span> <span class="badge preprint">Preprint</span> <a class="badge oa" href="https://doi.org/10.21203/rs.3.rs-11977405/v1">free full text</a>Research Square &middot; 2026-12-20 &middot; doi:10.21203/rs.3.rs-11977405/v1</div>
+<div class="metrics"><span class="metric quiet" title="Published too recently for anyone to have cited it. A zero here would be a verdict, not a fact.">too new to have citations</span></div>
+
+<details><summary>Abstract</summary><p>The mutation status of isocitrate dehydrogenase 1 (IDH1) is critical for the classification and prognosis of adult-type diffuse gliomas. Traditionally, IDH1 mutations are identified through tissue biopsy, an invasive procedure that may not fully capture tumor heterogeneity or temporal molecular alterations and cannot be performed repeatedly. Small extracellular vesicles (sEV), which can cross the blood-brain barrier and carry DNA from their cells of origin, offer a minimally invasive alternative for accessing genetic alterations in tumor. Here, we evaluated the feasibility of sEV-derived DNA for the detection of IDH1 mutations as a novel liquid biopsy approach. We first established an…</p></details>
+<script type="application/json" class="pf-paper">{"title": "Small extracellular vesicles-based liquid biopsy enables sensitive detection of IDH1 mutation in glioma", "authors": ["He Y", "Kumar A", "Singh S", "Kim S", "Su Y", "Almousa S", "Herpai D", "Fansler A", "Hsu F", "Graner M", "Strowd R", "Debinski W", "Lesser G", "Deep G"], "abstract": "The mutation status of isocitrate dehydrogenase 1 (IDH1) is critical for the classification and prognosis of adult-type diffuse gliomas. Traditionally, IDH1 mutations are identified through tissue biopsy, an invasive procedure that may not fully capture tumor heterogeneity or temporal molecular alterations and cannot be performed repeatedly. Small extracellular vesicles (sEV), which can cross the blood-brain barrier and carry DNA from their cells of origin, offer a minimally invasive alternative for accessing genetic alterations in tumor. Here, we evaluated the feasibility of sEV-derived DNA for the detection of IDH1 mutations as a novel liquid biopsy approach. We first established an sEV-based IDH1 mutation detection assay using multiple glioma cell lines, including A-172, T98G, U-251 MG, LN-229, SW1088, DBTRG-05MG, BT54, U-87 MG WT , and U-87 MG Mut , confirming that sEV-DNA genotypes matched the known mutation status of each cell line. This assay was further validated in human serum spiked with glioma cell-derived sEV, demonstrating a proportional increase in target gene copies with increasing sEV input. Additional validation was performed using xenograft animal model and plasma samples from glioma patients. Our study detected both wild type and R132H mutant IDH1 copies in sEV derived from tumor tissues, and plasma sEV from tumor-bearing mice accurately reflected tumor genotypes. Notably, IDH1 mutation status was determined with 100% accuracy in plasma sEV from glioma patients. These findings support the potential of sEV-DNA-based assays as a supplementary tool for the non-invasive diagnosis and molecular characterization of adult-type diffuse gliomas.", "doi": "10.21203/rs.3.rs-11977405/v1", "url": "https://doi.org/10.21203/rs.3.rs-11977405/v1", "published": "2026-12-20", "venue": "Research Square", "source": "Preprint", "set_name": "IDH1 glioblastoma", "score": 8.5}</script>
+</div>
+<div class="paper" data-doi="10.1093/neuonc/noag323">
+<div class="head"><span class="score ai" title="Gemini (gemini-3.1-flash-lite)"><span class="tag">AI</span>3</span><span class="score strong" style="--fill:90%" title="PaperFeed&#x27;s own score out of 10 - &#x27;IDH-mutant&#x27; in title; &#x27;glioma&#x27; in title; 2 of 2 concepts in the title; published 2 days ago">9.0</span><a class="title" href="https://doi.org/10.1093/neuonc/noag323">A Hybrid CNN-Transformer Architecture for Improved Prediction of 1p/19q Codeletion in IDH-mutant Gliomas: A Pilot Multi-Center Study.</a></div>
+<p class="byline">Wang Z, Zhao H, Bao H, Zhu J, Zhang Z, Sun X, Li Y, Chen S, et al. <span class="affil">&mdash; Beijing Tiantan Hospital</span></p>
+<p class="ai-why">Focuses on radiomics for 1p/19q prediction in IDH-mutant gliomas rather than fundamental IDH1-mutant biology or multi-omics.</p>
+<p class="why">&#x27;IDH-mutant&#x27; in title; &#x27;glioma&#x27; in title; 2 of 2 concepts in the title; published 2 days ago</p>
+<div class="tags"><span class="badge new">new</span> <span class="badge">PubMed</span> <a class="badge oa" href="https://academic.oup.com/neuro-oncology/advance-article-pdf/doi/10.1093/neuonc/noag323/75328274/noag323.pdf">free full text</a>Neuro-oncology &middot; 2026-12-22 &middot; doi:10.1093/neuonc/noag323</div>
+<div class="metrics"><span class="metric quiet" title="Published too recently for anyone to have cited it. A zero here would be a verdict, not a fact.">too new to have citations</span><span class="metric" title="OpenAlex 2-year mean citedness for Neuro-Oncology. It counts EVERY item the journal publishes, meeting abstracts and errata included, so journals with large abstract supplements read far below their reputation. Not an Impact Factor.">journal citedness 1.1 over 32,090 works<span class="src">OpenAlex</span></span></div>
+<div class="chips"><span class="chip">1p/19q</span><span class="chip">Deep learning</span><span class="chip">Glioma</span><span class="chip">Multicenter Study</span><span class="chip">Radiomics</span></div>
+<details><summary>Abstract</summary><p>Glioma 1p/19q status affects resection benefit, yet its postoperative determination limits surgical decision-making. Here, we developed a pilot MRI-based model for preoperative prediction. Preoperative MRIs (T1W, T2W, and T1WC) from 3,417 patients with IDH-mutant gliomas and well-defined 1p/19q status across five centers were collected for model development, with 121 patients from five independent centers and 590 prospectively enrolled patients serving as external test and prospective validation sets, respectively. An XGBoost model was trained using selected radiomic features, while deep learning models (MobileViT and DenseNet201) were trained on tumor-containing MRI crops. Features from…</p></details>
+<script type="application/json" class="pf-paper">{"title": "A Hybrid CNN-Transformer Architecture for Improved Prediction of 1p/19q Codeletion in IDH-mutant Gliomas: A Pilot Multi-Center Study.", "authors": ["Wang Z", "Zhao H", "Bao H", "Zhu J", "Zhang Z", "Sun X", "Li Y", "Chen S", "Liu B", "Wang S", "Liang P", "Guo Y", "Tan Y", "Hu J", "Wang X", "Wang R", "Wang Y", "Ding B", "Yan Z", "Zhang R", "Pu T", "Xin T", "Jiang T", "Zhang J", "Wang Y"], "abstract": "Glioma 1p/19q status affects resection benefit, yet its postoperative determination limits surgical decision-making. Here, we developed a pilot MRI-based model for preoperative prediction. Preoperative MRIs (T1W, T2W, and T1WC) from 3,417 patients with IDH-mutant gliomas and well-defined 1p/19q status across five centers were collected for model development, with 121 patients from five independent centers and 590 prospectively enrolled patients serving as external test and prospective validation sets, respectively. An XGBoost model was trained using selected radiomic features, while deep learning models (MobileViT and DenseNet201) were trained on tumor-containing MRI crops. Features from the three models were fused and selected to construct a hybrid model. Model performances were evaluated across all datasets, with Grad-CAM and SHAP applied for interpretability. Although radiomic features were initially incorporated, only deep features were retained after selection to build the hybrid model, which achieved the best performance in predicting 1p/19q status, with AUCs of 0.986, 0.917, and 0.939 for the internal, external, and prospective cohorts, respectively, outperforming the individual models. The hybrid model also demonstrated best calibration consistency and decision-analytic utility. SHAP analysis indicated that DenseNet201-derived features were the dominant drivers of model predictions, while Grad-CAM revealed complementary attention patterns between the networks, with MobileViT focusing on tumor cores and DenseNet201 highlighting peritumoral regions. This multicenter pilot study demonstrates the potential of an AI-based approach for noninvasive prediction of 1p/19q status in IDH-mutant gliomas, though its generalizability may be limited by the small training cohort.", "doi": "10.1093/neuonc/noag323", "url": "https://doi.org/10.1093/neuonc/noag323", "published": "2026-12-22", "venue": "Neuro-oncology", "source": "PubMed", "set_name": "IDH1 glioblastoma", "score": 9.0}</script>
+</div>
+<div class="paper" data-doi="10.21203/rs.3.rs-12016209/v1">
+<div class="head"><span class="score ai" title="Gemini (gemini-3.1-flash-lite)"><span class="tag">AI</span>3</span><span class="score medium" style="--fill:60%" title="PaperFeed&#x27;s own score out of 10 - &#x27;isocitrate dehydrogenase 1&#x27; in title; &#x27;glioma&#x27; in abstract; 1 of 2 concepts in the title; published 3 days ago">6.0</span><a class="title" href="https://doi.org/10.21203/rs.3.rs-12016209/v1">Synthesis, radiofluorination and in vitro evaluation of fluorinated LY3410738 analogues as candidate PET tracers targeting mutant isocitrate dehydrogenase 1</a></div>
+<p class="byline">Zappaterra D, Wenzel B, Deuther-Conrad W, Dukić-Stefanović S, Wiesner L, Kopka K, Toussaint M, Lai TH</p>
+<p class="ai-why">Development of PET tracers for IDH1, which is tangential to your interest in IDH1-mutant biology and multi-omics.</p>
+<p class="why">&#x27;isocitrate dehydrogenase 1&#x27; in title; &#x27;glioma&#x27; in abstract; 1 of 2 concepts in the title; published 3 days ago</p>
+<div class="tags"><span class="badge new">new</span> <span class="badge preprint">Preprint</span> <a class="badge oa" href="https://doi.org/10.21203/rs.3.rs-12016209/v1">free full text</a>Research Square &middot; 2026-12-21 &middot; doi:10.21203/rs.3.rs-12016209/v1</div>
+<div class="metrics"><span class="metric quiet" title="Published too recently for anyone to have cited it. A zero here would be a verdict, not a fact.">too new to have citations</span></div>
+
+<details><summary>Abstract</summary><p>Background : The isocitrate dehydrogenase mutation (mIDH) status is a key molecular biomarker for the classification of adult diffuse glioma, which correlates with prognosis. Moreover, the recent FDA approval of the mIDH1/2 inhibitor vorasidenib underscores the potential benefit of non-invasive PET imaging of mIDH1 for the identification of mIDH1 gliomas and for treatment follow-up during mIDH-targeted therapy. This work proposes to investigate the covalent inhibitor LY3410738 (Crelosidenib), as lead compound, to develop a 18 F-labeled ligand for non-invasive mIDH1 detection. Results : Two fluorinated analogues of LY3410738, ( S , S )- 1 and ( S , S )- 2 , were synthesized and evaluated for…</p></details>
+<script type="application/json" class="pf-paper">{"title": "Synthesis, radiofluorination and in vitro evaluation of fluorinated LY3410738 analogues as candidate PET tracers targeting mutant isocitrate dehydrogenase 1", "authors": ["Zappaterra D", "Wenzel B", "Deuther-Conrad W", "Duki\u0107-Stefanovi\u0107 S", "Wiesner L", "Kopka K", "Toussaint M", "Lai TH"], "abstract": "Background : The isocitrate dehydrogenase mutation (mIDH) status is a key molecular biomarker for the classification of adult diffuse glioma, which correlates with prognosis. Moreover, the recent FDA approval of the mIDH1/2 inhibitor vorasidenib underscores the potential benefit of non-invasive PET imaging of mIDH1 for the identification of mIDH1 gliomas and for treatment follow-up during mIDH-targeted therapy. This work proposes to investigate the covalent inhibitor LY3410738 (Crelosidenib), as lead compound, to develop a 18 F-labeled ligand for non-invasive mIDH1 detection. Results : Two fluorinated analogues of LY3410738, ( S , S )- 1 and ( S , S )- 2 , were synthesized and evaluated for inhibitory activity against IDH1 R132H and IDH1 wt . Both compounds showed high inhibitory potency towards IDH1 R132H (IC 50 4.5 \u00b1 2.1 and 4.1 \u00b1 1.7 nM, respectively) and almost no inhibition towards wildtype (IC 50 >10000 nM). The suitability of the two heterobicycles in the radiolabelling step has been evaluated via a model precursor approach, identifying the 2-pyridone based heterobicycle of compound 2 as best candidate for aliphatic nucleophilic radiofluorination using chloride as leaving group. The cell uptake study exhibited an approximately ten-fold higher uptake of ( S , S )- [ 18 F]2 in IDH1 R132H -U251 cells compared to the IDH1 wt -U251 cells, which was reduced by co-incubation with ( S , S )- 2 or BAY1436032 . Interestingly, the thermal stability investigation showed similar results for IDH1 R132H or IDH1 wt (IC 50,app of 9.40 nM and 18.5 nM, respectively). Conclusion : ( S , S )- [ 18 F]2 was obtained by aliphatic radiofluorination of a 2-pyridone-based precursor. Our in vitro findings suggest that although selective uptake occurred in vitro, the process was independent of binding affinity to the target. The underlying mechanism is therefore still unknown and requires further investigation.", "doi": "10.21203/rs.3.rs-12016209/v1", "url": "https://doi.org/10.21203/rs.3.rs-12016209/v1", "published": "2026-12-21", "venue": "Research Square", "source": "Preprint", "set_name": "IDH1 glioblastoma", "score": 6.0}</script>
+</div>
+<div class="paper" data-doi="10.1186/s40644-026-01124-7">
+<div class="head"><span class="score ai" title="Gemini (gemini-3.1-flash-lite)"><span class="tag">AI</span>2</span><span class="score medium" style="--fill:60%" title="PaperFeed&#x27;s own score out of 10 - &#x27;IDH-mutant&#x27; in abstract; &#x27;glioma&#x27; in title; 1 of 2 concepts in the title; published 3 days ago">6.0</span><a class="title" href="https://doi.org/10.1186/s40644-026-01124-7">Classifying adult-type diffuse glioma using 7T magnetic resonance spectroscopic imaging.</a></div>
+<p class="byline">Huskic S, Lazen P, Roetzer-Pejrimovsky T, Rumbak R, Azgin A, Koerner L, Kiesel B, Motyka S, et al. <span class="affil">&mdash; Medical University of Vienna</span></p>
+<p class="ai-why">Evaluates 7T MRSI metabolic markers for glioma classification; lacks the multi-omics or biological mechanism focus requested.</p>
+<p class="why">&#x27;IDH-mutant&#x27; in abstract; &#x27;glioma&#x27; in title; 1 of 2 concepts in the title; published 3 days ago</p>
+<div class="tags"><span class="badge new">new</span> <span class="badge">PubMed</span> <a class="badge oa" href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC13891007/">free full text</a>Cancer imaging : the official publication of the International Cancer Imaging Society &middot; 2026-12-21 &middot; doi:10.1186/s40644-026-01124-7</div>
+<div class="metrics"><span class="metric quiet" title="Published too recently for anyone to have cited it. A zero here would be a verdict, not a fact.">too new to have citations</span><span class="metric" title="OpenAlex 2-year mean citedness for Cancer Imaging. It counts EVERY item the journal publishes, meeting abstracts and errata included, so journals with large abstract supplements read far below their reputation. Not an Impact Factor.">journal citedness 5.9 over 2,046 works<span class="src">OpenAlex</span></span><span class="metric" title="Listed in the Directory of Open Access Journals.">in DOAJ<span class="src">OpenAlex</span></span></div>
+<div class="chips"><span class="chip">Humans</span><span class="chip">Glioma</span><span class="chip">Brain Neoplasms</span><span class="chip">Magnetic Resonance Spectroscopy</span><span class="chip">Female</span></div>
+<details><summary>Abstract</summary><p>Established clinical MR imaging offers limited accuracy for the precise classification of adult-type diffuse glioma. The purpose of this study was to identify robust 7T MRSI metabolic markers that distinguish glioblastoma, IDH-wildtype (GBM); astrocytoma, IDH-mutant (AST) and oligodendroglioma, IDH-mutant, 1p/19q-codeleted (ODG), and to assess their predictive value alongside established radiological markers. We prospectively evaluated patients with suspected adult-type diffuse glioma. Final diagnoses were established according to the 2021 WHO classification. Routine 3T MRI scans included: T1w-CE; T2; FLAIR; and DWI-ADC. 7T MRSI was performed with a 3D-FID-CRT sequence and median values of…</p></details>
+<script type="application/json" class="pf-paper">{"title": "Classifying adult-type diffuse glioma using 7T magnetic resonance spectroscopic imaging.", "authors": ["Huskic S", "Lazen P", "Roetzer-Pejrimovsky T", "Rumbak R", "Azgin A", "Koerner L", "Kiesel B", "Motyka S", "Strasser B", "Hingerl L", "Leitner J", "Hennenberg J", "Preusser M", "Berghoff AS", "Kloss-Brandst\u00e4tter A", "R\u00f6ssler K", "Grabner G", "Bogner W", "Widhalm G", "Hangel G"], "abstract": "Established clinical MR imaging offers limited accuracy for the precise classification of adult-type diffuse glioma. The purpose of this study was to identify robust 7T MRSI metabolic markers that distinguish glioblastoma, IDH-wildtype (GBM); astrocytoma, IDH-mutant (AST) and oligodendroglioma, IDH-mutant, 1p/19q-codeleted (ODG), and to assess their predictive value alongside established radiological markers. We prospectively evaluated patients with suspected adult-type diffuse glioma. Final diagnoses were established according to the 2021 WHO classification. Routine 3T MRI scans included: T1w-CE; T2; FLAIR; and DWI-ADC. 7T MRSI was performed with a 3D-FID-CRT sequence and median values of metabolites in tumors were extracted from 16 metabolite maps. Group differences and predictive performance were assessed using non-parametric statistics and ROC-curve analysis. Fifty patients (15 GBM, 24 AST, 11 ODG) were included. On 7T MRSI, the metabolite ratios that discriminated between subtypes were: mI/tNAA; Glu/tCr; Gln/tCr; Glx/tCr; and mI/tCr for GBM vs AST (AUCs 0.78-0.86); eight ratios distinguished GBM from ODG (AUC \u003c 0.93), comparable and slightly more robust than the clinical standard. tCho/tNAA and GSH/tNAA were the most predictive for AST vs. ODG (AUC \u003c 0.90) with GSH/tNAA exceeding the predictive abilities of CE, the T2-FLAIR mismatch sign, and nADC. 7T MRSI enables non-invasive metabolic profiling of gliomas and shows potential for the differentiation of GBM, AST, and ODG. Several metabolite ratios demonstrated discriminatory performance comparable to that of conventional MRI markers in this cohort. These findings provide preliminary evidence supporting the utility of 7T MRSI for glioma subtype characterization and suggest further validation in larger studies.", "doi": "10.1186/s40644-026-01124-7", "url": "https://doi.org/10.1186/s40644-026-01124-7", "published": "2026-12-21", "venue": "Cancer imaging : the official publication of the International Cancer Imaging Society", "source": "PubMed", "set_name": "IDH1 glioblastoma", "score": 6.0}</script>
+</div>
+<div class="paper" data-doi="10.1186/s12883-026-05344-z">
+<div class="head"><span class="score ai" title="Gemini (gemini-3.1-flash-lite)"><span class="tag">AI</span>1</span><span class="score medium" style="--fill:50%" title="PaperFeed&#x27;s own score out of 10 - &#x27;glioma&#x27; in title; 1 of 2 concepts in the title; published 2 days ago">5.0</span><a class="title" href="https://doi.org/10.1186/s12883-026-05344-z">Clinical decision-making and management of gliomas in the second trimester: case series report.</a></div>
+<p class="byline">Yang C, Zhang S, Lan C, Li H, Wang T, Yan W, Wang D, Hu R, et al. <span class="affil">&mdash; Medical Research Center for Brain Gliomas</span></p>
+<p class="ai-why">Clinical case report on pregnancy management; irrelevant to your focus on IDH1-mutant biology and multi-omics.</p>
+<p class="why">&#x27;glioma&#x27; in title; 1 of 2 concepts in the title; published 2 days ago</p>
+<div class="tags"><span class="badge new">new</span> <span class="badge">PubMed</span> <span class="badge kind">Case Reports</span> <a class="badge oa" href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC13894646/">free full text</a>BMC neurology &middot; 2026-12-22 &middot; doi:10.1186/s12883-026-05344-z</div>
+<div class="metrics"><span class="metric quiet" title="Published too recently for anyone to have cited it. A zero here would be a verdict, not a fact.">too new to have citations</span><span class="metric" title="OpenAlex 2-year mean citedness for BMC Neurology. It counts EVERY item the journal publishes, meeting abstracts and errata included, so journals with large abstract supplements read far below their reputation. Not an Impact Factor.">journal citedness 4.0 over 6,592 works<span class="src">OpenAlex</span></span><span class="metric" title="Listed in the Directory of Open Access Journals.">in DOAJ<span class="src">OpenAlex</span></span></div>
+<div class="chips"><span class="chip">Humans</span><span class="chip">Female</span><span class="chip">Pregnancy</span><span class="chip">Brain Neoplasms</span><span class="chip">Pregnancy Trimester, Second</span></div>
+<details><summary>Abstract</summary><p>Glioma during pregnancy is uncommon, and evidence regarding the optimal timing for tumor resection and whether to continue the pregnancy is limited. Advances in the pathology of gliomas have improved clinicians&#x27; ability to assess prognosis. All three patients were diagnosed with glioma during the second trimester and presented with definite surgical indications. Case 1 underwent emergency surgery for impaired consciousness and achieved gross total resection (100%). Pathology revealed a WHO grade 3 oligodendroglioma in the right frontal lobe. Concurrent radiotherapy and temozolomide (RT/TMZ) commenced after she delivered a healthy infant at 34 weeks gestation. Case 2 presented with epilepsy,…</p></details>
+<script type="application/json" class="pf-paper">{"title": "Clinical decision-making and management of gliomas in the second trimester: case series report.", "authors": ["Yang C", "Zhang S", "Lan C", "Li H", "Wang T", "Yan W", "Wang D", "Hu R", "Li F"], "abstract": "Glioma during pregnancy is uncommon, and evidence regarding the optimal timing for tumor resection and whether to continue the pregnancy is limited. Advances in the pathology of gliomas have improved clinicians' ability to assess prognosis. All three patients were diagnosed with glioma during the second trimester and presented with definite surgical indications. Case 1 underwent emergency surgery for impaired consciousness and achieved gross total resection (100%). Pathology revealed a WHO grade 3 oligodendroglioma in the right frontal lobe. Concurrent radiotherapy and temozolomide (RT/TMZ) commenced after she delivered a healthy infant at 34 weeks gestation. Case 2 presented with epilepsy, and her MRI revealed a large tumor in the left frontal lobe. Intraoperative MRI confirmed an extent of resection (EOR) of 87.3%. Pathology confirmed an isocitrate dehydrogenase (IDH)-mutant astrocytoma, WHO grade 3. Speech and motor functions remained intact after surgery. She underwent RT/TMZ following delivery at 37 weeks gestation. Case 3 presented with numbness in the right limb. Examination revealed a massive tumor involving the left thalamus, midbrain, and lateral ventricles. Under intraoperative MRI guidance, EOR reached 95.2% while preserving the patient's speech and motor functions. The pathological diagnosis was IDH wild-type diffuse midline glioma (DMG) with H3 K27 mutation, WHO grade 4. She underwent induced abortion at 17 weeks gestation and started RT/TMZ as early as possible. It is possible to achieve satisfactory resection of a large glioma diagnosed during the second trimester without terminating the pregnancy. Given the rarity and complexity of these cases, personalized recommendations from the multidisciplinary team (MDT) and shared decision-making with patients are crucial.", "doi": "10.1186/s12883-026-05344-z", "url": "https://doi.org/10.1186/s12883-026-05344-z", "published": "2026-12-22", "venue": "BMC neurology", "source": "PubMed", "set_name": "IDH1 glioblastoma", "score": 5.0}</script>
+</div>
+</div></details>
+<details class="set" id="s-de-novo-nanobody-design" open><summary><div class="setbar">
+<span>de novo nanobody design</span>
+<span class="setcount">2 &middot; 2 new</span></div></summary><div class="setbody">
+<div class="paper" data-doi="10.1021/acschembio.6c00672">
+<div class="head"><span class="score ai" title="Gemini (gemini-3.1-flash-lite)"><span class="tag">AI</span>9</span><span class="score strong" style="--fill:90%" title="PaperFeed&#x27;s own score out of 10 - &#x27;single-domain antibody&#x27; in title; &#x27;AlphaFold&#x27; in title; 2 of 2 concepts in the title; published 3 days ago">9.0</span><a class="title" href="https://doi.org/10.1021/acschembio.6c00672">AlphaFold-Based Optimization of a Single-Domain Antibody Targeting Aβ42.</a></div>
+<p class="byline">Zhang S, Lin J, Vendruscolo M <span class="affil">&mdash; Centre for Misfolding Diseases</span></p>
+<p class="ai-why">Describes AlphaFold-guided design and experimental validation of VHH binders targeting Aβ42; directly relevant to your methodology interests.</p>
+<p class="why">&#x27;single-domain antibody&#x27; in title; &#x27;AlphaFold&#x27; in title; 2 of 2 concepts in the title; published 3 days ago</p>
+<div class="tags"><span class="badge new">new</span> <span class="badge">PubMed</span> <a class="badge oa" href="https://doi.org/10.1021/acschembio.6c00672">free full text</a>ACS chemical biology &middot; 2026-12-21 &middot; doi:10.1021/acschembio.6c00672</div>
+<div class="metrics"><span class="metric quiet" title="Published too recently for anyone to have cited it. A zero here would be a verdict, not a fact.">too new to have citations</span><span class="metric" title="OpenAlex 2-year mean citedness for ACS Chemical Biology. It counts EVERY item the journal publishes, meeting abstracts and errata included, so journals with large abstract supplements read far below their reputation. Not an Impact Factor.">journal citedness 3.8 over 6,421 works<span class="src">OpenAlex</span></span></div>
+
+<details><summary>Abstract</summary><p>Antibodies can now be designed de novo to recognize predefined epitopes on folded proteins. For short, disordered epitopes, however, predicting the antibody-antigen interface with sufficient accuracy to guide functional optimization remains challenging. Here, we present an AlphaFold-guided strategy for optimizing single-domain antibodies that inhibit the aggregation of amyloid-β42 (Aβ42), a peptide implicated in Alzheimer&#x27;s disease. We recast paratope-epitope recognition as a folding problem by grafting candidate CDR3 and target epitope sequences onto a stable β-hairpin scaffold. The mean predicted local distance difference test score over the grafted residues (sub-pLDDT) was then used as a…</p></details>
+<script type="application/json" class="pf-paper">{"title": "AlphaFold-Based Optimization of a Single-Domain Antibody Targeting A\u03b242.", "authors": ["Zhang S", "Lin J", "Vendruscolo M"], "abstract": "Antibodies can now be designed de novo to recognize predefined epitopes on folded proteins. For short, disordered epitopes, however, predicting the antibody-antigen interface with sufficient accuracy to guide functional optimization remains challenging. Here, we present an AlphaFold-guided strategy for optimizing single-domain antibodies that inhibit the aggregation of amyloid-\u03b242 (A\u03b242), a peptide implicated in Alzheimer's disease. We recast paratope-epitope recognition as a folding problem by grafting candidate CDR3 and target epitope sequences onto a stable \u03b2-hairpin scaffold. The mean predicted local distance difference test score over the grafted residues (sub-pLDDT) was then used as a computational screening metric. Starting from previously characterized antibodies, we generated and screened candidate CDR3 sequences and selected four designs for experimental evaluation. All four designed antibodies retained the \u03b2-sheet-rich fold of the framework and delayed A\u03b242 amyloid fibril formation in vitro. These results support the use of AlphaFold-derived confidence scores to guide the functional optimization of single-domain antibodies that modulate A\u03b242 aggregation.", "doi": "10.1021/acschembio.6c00672", "url": "https://doi.org/10.1021/acschembio.6c00672", "published": "2026-12-21", "venue": "ACS chemical biology", "source": "PubMed", "set_name": "de novo nanobody design", "score": 9.0}</script>
+</div>
+<div class="paper" data-doi="10.1007/s00604-026-08665-5">
+<div class="head"><span class="score ai" title="Gemini (gemini-3.1-flash-lite)"><span class="tag">AI</span>2</span><span class="score medium" style="--fill:60%" title="PaperFeed&#x27;s own score out of 10 - &#x27;nanobody&#x27; in abstract; &#x27;machine learning&#x27; in title; 1 of 2 concepts in the title; published 2 days ago">6.0</span><a class="title" href="https://doi.org/10.1007/s00604-026-08665-5">Machine learning-assisted phage-mediated colorimetric and fluorescent dual-mode immunoassay for detection of pathogenic Escherichia coli in food.</a></div>
+<p class="byline">Zheng K, Fan X, Wang M, Ge G, Miao Y, Yao Q, Ma M, Wang J, et al. <span class="affil">&mdash; College of Food Science and Engineering</span></p>
+<p class="ai-why">Uses a nanobody for an immunoassay, but focuses on assay development rather than designing or characterizing new binders.</p>
+<p class="why">&#x27;nanobody&#x27; in abstract; &#x27;machine learning&#x27; in title; 1 of 2 concepts in the title; published 2 days ago</p>
+<div class="tags"><span class="badge new">new</span> <span class="badge">PubMed</span>Mikrochimica acta &middot; 2026-12-22 &middot; doi:10.1007/s00604-026-08665-5</div>
+<div class="metrics"><span class="metric quiet" title="Published too recently for anyone to have cited it. A zero here would be a verdict, not a fact.">too new to have citations</span><span class="metric" title="OpenAlex 2-year mean citedness for Microchimica Acta. It counts EVERY item the journal publishes, meeting abstracts and errata included, so journals with large abstract supplements read far below their reputation. Not an Impact Factor.">journal citedness 5.9 over 17,237 works<span class="src">OpenAlex</span></span></div>
+<div class="chips"><span class="chip">Escherichia coli</span><span class="chip">Colorimetry</span><span class="chip">Machine Learning</span><span class="chip">Immunoassay</span><span class="chip">Limit of Detection</span></div>
+<details><summary>Abstract</summary><p>The high disease burden of pathogenic Escherichia coli and the limitations of current detection methods strongly necessitate the development of novel on-site analytical strategies. In this study, a phage-mediated, nanobody-based colorimetric-fluorescent dual-mode immunoassay was developed using carbon polymer dots (CPDs) as fluorescent probes, where the enzymatic oxidation of TMB to oxTMB enabled an inner filter effect (IFE)-based quenching mechanism. Through integration of machine learning-assisted curve modeling, the limits of detection (LODs) were optimized to 8.80 × 10² CFU/mL (colorimetric) and 3.97 × 10² CFU/mL (fluorescence), representing an approximately one-order-of-magnitude…</p></details>
+<script type="application/json" class="pf-paper">{"title": "Machine learning-assisted phage-mediated colorimetric and fluorescent dual-mode immunoassay for detection of pathogenic Escherichia coli in food.", "authors": ["Zheng K", "Fan X", "Wang M", "Ge G", "Miao Y", "Yao Q", "Ma M", "Wang J", "Anfossi L", "Wang Y"], "abstract": "The high disease burden of pathogenic Escherichia coli and the limitations of current detection methods strongly necessitate the development of novel on-site analytical strategies. In this study, a phage-mediated, nanobody-based colorimetric-fluorescent dual-mode immunoassay was developed using carbon polymer dots (CPDs) as fluorescent probes, where the enzymatic oxidation of TMB to oxTMB enabled an inner filter effect (IFE)-based quenching mechanism. Through integration of machine learning-assisted curve modeling, the limits of detection (LODs) were optimized to 8.80 \u00d7 10\u00b2 CFU/mL (colorimetric) and 3.97 \u00d7 10\u00b2 CFU/mL (fluorescence), representing an approximately one-order-of-magnitude improvement over conventional methods. The method exhibited excellent specificity for E. coli with no significant cross-reactivity against other pathogens. Importantly, spike-and-recovery tests in real food matrices (pork, juice, and milk) yielded machine learning-predicted recoveries ranging from 87.7% to 126.1% based on the optimized calibration curves, confirming excellent matrix tolerance and reliability. In conclusion, this dual-mode immunoassay holds great promise for the sensitive and reliable monitoring of pathogenic E. coli in food safety applications.", "doi": "10.1007/s00604-026-08665-5", "url": "https://doi.org/10.1007/s00604-026-08665-5", "published": "2026-12-22", "venue": "Mikrochimica acta", "source": "PubMed", "set_name": "de novo nanobody design", "score": 6.0}</script>
+</div>
+</div></details>
+<div class="hidden-note">Preprints / IDH1 glioblastoma: mesh:Isocitrate Dehydrogenase was left out of the preprint search - preprints are not MeSH-indexed</div>
+<div class="hidden-note">5 papers hidden by your filters: only 0 of your 2 concepts are in its title, and &#x27;IDH1 glioblastoma&#x27; asks for 1 (3); only 0 of your 2 concepts are in its title, and &#x27;de novo nanobody design&#x27; asks for 1 (2). Nothing hidden is marked as seen, so loosening a filter brings it back.</div>
+<p class="footer">Generated by PaperFeed from PubMed and Preprints. Edit config.json to change keywords, filters or the schedule. <a href="index.html">All digests</a>.</p>
+</div>
+</main></div>
+<script>
+(function () {
+  // Only `paperfeed serve` can answer /library, and it only ever listens on
+  // this Mac. Opened anywhere else - straight off disk, or on a website such
+  // as GitHub Pages - there is nothing behind the link. Testing for file:
+  // alone left it live on https, where it went to the web host's 404 page.
+  var served = location.hostname === '127.0.0.1' || location.hostname === 'localhost';
+  if (!served) {
+    document.querySelectorAll('a[data-needs-server]').forEach(function (link) {
+      link.removeAttribute('href');
+      link.classList.add('off');
+      link.title = 'Only on your Mac: python3 paperfeed.py serve';
+    });
+  }
+
+  // Which topic is on screen. '' means all of them. The tabs do not hide
+  // anything themselves - they declare what they want and let the one
+  // filter decide, the same arrangement the library's status pills use, so
+  // a tab and a search term combine instead of overwriting each other.
+  var topic = '';
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.tabs .tab'));
+
+  var box = document.querySelector('.filterbox');
+  var opts = document.querySelectorAll('.viewopts input');
+  var count = document.querySelector('.hitcount');
+  // Re-queried on every pass, not snapshotted once: removing a saved paper
+  // detached its card while this list kept counting it, so the sidebar read
+  // "23 papers" with 21 on screen. The searchable text is cached on the
+  // element itself rather than in a parallel array that can fall out of
+  // step with it.
+  function liveCards() {
+    return Array.prototype.slice.call(document.querySelectorAll('.paper'));
+  }
+  function textOf(card) {
+    if (card.__pfText === undefined) {
+      card.__pfText = (card.textContent || '').toLowerCase();
+    }
+    return card.__pfText;
+  }
+  if (!liveCards().length) { return; }
+
+  function wanted(card, needle) {
+    if (needle && textOf(card).indexOf(needle) === -1) { return false; }
+    if (topic) {
+      var section = card.closest('details.set');
+      if (!section || section.id !== topic) { return false; }
+    }
+    // Pages with their own filter (the library's status pills) hand it in
+    // here rather than setting display themselves. Two scripts both hiding
+    // and showing the same cards would take it in turns to undo each other.
+    if (window.pfExtraFilter && !window.pfExtraFilter(card)) { return false; }
+    for (var i = 0; i < opts.length; i++) {
+      if (!opts[i].checked) { continue; }
+      var rule = opts[i].getAttribute('data-rule');
+      if (rule === 'oa' && !card.querySelector('.badge.oa')) { return false; }
+      if (rule === 'primary' && card.dataset.secondary) { return false; }
+      if (rule === 'nonew' && card.querySelector('.metric.quiet')) { return false; }
+      if (rule === 'new' && !card.querySelector('.badge.new')) { return false; }
+    }
+    return true;
+  }
+
+  function apply() {
+    var needle = box ? box.value.trim().toLowerCase() : '';
+    var cards = liveCards();
+    var shown = 0;
+    cards.forEach(function (card) {
+      var keep = wanted(card, needle);
+      card.style.display = keep ? '' : 'none';
+      if (keep) { shown++; }
+    });
+    // A section whose papers are all hidden is just a confusing empty
+    // heading, so it goes too. A section the active tab excludes goes
+    // whatever its contents.
+    document.querySelectorAll('details.set').forEach(function (block) {
+      var wrongTopic = topic && block.id !== topic;
+      var any = block.querySelector('.paper:not([style*="none"])');
+      block.style.display = (any && !wrongTopic) ? '' : 'none';
+    });
+    if (count) {
+      count.textContent = (shown === cards.length)
+        ? (cards.length + ' papers')
+        : ('showing ' + shown + ' of ' + cards.length);
+    }
+  }
+
+  if (box) { box.addEventListener('input', apply); }
+  opts.forEach(function (option) { option.addEventListener('change', apply); });
+
+  tabs.forEach(function (tab) {
+    tab.addEventListener('click', function (event) {
+      event.preventDefault();          // it is an anchor only without JS
+      topic = tab.getAttribute('data-topic') || '';
+      tabs.forEach(function (other) {
+        other.classList.toggle('on', other === tab);
+      });
+      apply();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  });
+
+  window.pfApplyFilters = apply;
+  apply();
+})();
+</script>
+</body></html>
